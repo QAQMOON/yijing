@@ -1,64 +1,71 @@
 .prompt {
   position: fixed;
-  right: var(--space-md);
-  bottom: var(--space-md);
-  z-index: 95;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: var(--z-prompt);
   display: flex;
-  max-width: 420px;
-  gap: var(--space-md);
+  max-width: 31rem;
+  padding: 0.55rem;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-md);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-bg-light);
-  box-shadow: 0 16px 40px var(--color-shadow);
+  gap: 1rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: calc(var(--radius-lg) + 0.55rem);
+  background: color-mix(in srgb, var(--color-bg-light) 84%, transparent 16%);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(22px) saturate(1.12);
 }
 
-.prompt div:first-child {
+.prompt > div:first-child {
   display: grid;
-  gap: 2px;
+  padding: 0.75rem 0.85rem;
+  gap: 0.15rem;
 }
 
 .prompt strong {
-  color: var(--color-accent-dark);
+  color: var(--color-text-primary);
   font-family: var(--font-heading);
+  font-size: 0.95rem;
 }
 
 .prompt span {
   color: var(--color-text-secondary);
-  font-size: 0.86rem;
+  font-size: 0.78rem;
 }
 
 .actions {
   display: flex;
-  gap: var(--space-xs);
+  padding: 0.45rem;
+  gap: 0.35rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-strong);
+  box-shadow: var(--shadow-inset);
 }
 
 .actions button {
-  min-height: 34px;
-  border-radius: 6px;
-  font-family: var(--font-heading);
-  padding: 0 var(--space-md);
+  min-height: 2.45rem;
+  padding: 0 1rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
 }
 
 .actions button:first-child {
   border: 1px solid var(--color-accent);
   background: var(--color-accent);
-  color: #fff;
+  color: #fff8ee;
 }
 
 .actions button:last-child {
-  border: 1px solid var(--color-border);
+  border: 1px solid transparent;
   background: transparent;
   color: var(--color-text-secondary);
 }
 
 @media (max-width: 760px) {
   .prompt {
-    right: var(--space-sm);
-    bottom: calc(68px + env(safe-area-inset-bottom));
-    left: var(--space-sm);
+    right: 0.75rem;
+    bottom: calc(5.4rem + env(safe-area-inset-bottom));
+    left: 0.75rem;
     max-width: none;
   }
 }

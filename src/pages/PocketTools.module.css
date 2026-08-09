@@ -147,3 +147,41 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Pocket tools as a compact scholar's workbench. */
+.page { max-width: 1080px; }
+.hero { position: relative; min-height: 20rem; overflow: hidden; align-content: center; padding: clamp(2rem, 6vw, 4.5rem); border-color: var(--color-border-strong); border-radius: var(--radius-xl); background: var(--color-surface-strong); box-shadow: var(--shadow-float), var(--shadow-inset); }
+.hero::after { content: '袋'; position: absolute; right: -0.06em; bottom: -0.38em; color: color-mix(in srgb, var(--color-metal) 6%, transparent 94%); font-family: var(--font-display); font-size: clamp(16rem, 35vw, 27rem); line-height: 1; transform: rotate(-7deg); }
+.hero > * { position: relative; z-index: 1; }
+.kicker { letter-spacing: 0.24em; }
+.hero h1 { max-width: 46rem; font-family: var(--font-display); font-size: clamp(3rem, 7vw, 5.5rem); font-weight: 500; line-height: 1.08; }
+.hero p { max-width: 42rem; line-height: 1.9; }
+.inputPanel { margin-top: -2.25rem; margin-left: auto; margin-right: 2.2rem; width: min(30rem, calc(100% - 2rem)); position: relative; z-index: 2; padding: 1.2rem; border-color: var(--color-border-strong); border-radius: var(--radius-lg); background: var(--color-text-primary); box-shadow: var(--shadow-float); }
+.inputPanel label { max-width: none; grid-template-columns: 8rem 1fr; align-items: center; }
+.inputPanel span { color: var(--color-metal-soft); font-family: var(--font-heading); }
+.inputPanel input { min-height: 3rem; border: 0; border-radius: var(--radius-pill); background: var(--color-bg-light); }
+
+.summaryGrid { gap: 0; border: 1px solid var(--color-border-strong); border-radius: var(--radius-xl); overflow: hidden; background: var(--color-surface-strong); box-shadow: var(--shadow-soft); }
+.summaryGrid article { min-height: 11rem; padding: 1.5rem; border: 0; border-right: 1px solid var(--color-border); border-radius: 0; background: transparent; }
+.summaryGrid article:last-child { border-right: 0; }
+.summaryGrid strong { margin: 0.4rem 0; font-family: var(--font-display); font-size: 1.6rem; font-weight: 500; }
+
+.pillarSection h2, .notePanel h2 { font-family: var(--font-display); font-size: 2rem; font-weight: 500; }
+.pillarGrid { gap: 0.75rem; }
+.pillarCard { min-height: 15rem; align-content: center; justify-items: center; padding: 1.5rem; border-color: var(--color-border-strong); border-radius: var(--radius-lg); background: linear-gradient(150deg, var(--color-surface-strong), color-mix(in srgb, var(--color-bg-dark) 42%, var(--color-surface-strong) 58%)); box-shadow: var(--shadow-soft), var(--shadow-inset); text-align: center; }
+.pillarCard strong { margin: 0.5rem 0; font-family: var(--font-display); font-size: 2.5rem; font-weight: 500; }
+.notePanel { padding: 2rem; border: 0; border-left: 3px solid var(--color-metal); border-radius: 0 var(--radius-lg) var(--radius-lg) 0; background: color-mix(in srgb, var(--color-surface-strong) 64%, transparent 36%); }
+.notePanel span { border: 1px solid var(--color-border); background: transparent; }
+
+@media (max-width: 820px) {
+  .inputPanel { margin-right: auto; }
+  .summaryGrid article { border-right: 0; border-bottom: 1px solid var(--color-border); }
+  .summaryGrid article:nth-child(odd) { border-right: 1px solid var(--color-border); }
+}
+
+@media (max-width: 560px) {
+  .hero { border-radius: var(--radius-lg); }
+  .inputPanel { width: calc(100% - 1rem); }
+  .inputPanel label { grid-template-columns: 1fr; }
+  .summaryGrid article, .summaryGrid article:nth-child(odd) { border-right: 0; border-bottom: 1px solid var(--color-border); }
+}

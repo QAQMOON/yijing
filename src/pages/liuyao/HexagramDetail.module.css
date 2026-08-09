@@ -17,3 +17,21 @@
 .yaoYin { background: rgba(28,20,16,0.01); }
 .yaoPos { font-family: var(--font-heading); font-size: 0.85rem; color: var(--color-accent-dark); min-width: 24px; }
 .yaoText { font-size: 0.95rem; color: var(--color-text-primary); }
+
+.page { position: relative; max-width: 880px; }
+.back { display: inline-flex; min-height: 2.4rem; padding: 0 0.9rem; align-items: center; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-surface-strong) 72%, transparent 28%); }
+.header { position: relative; overflow: hidden; min-height: 24rem; display: grid; place-content: center; padding: 3rem 1.5rem; border: 1px solid var(--color-border-strong); border-radius: var(--radius-xl); background: var(--color-surface-strong); box-shadow: var(--shadow-float), var(--shadow-inset); }
+.header::after { content: '卦'; position: absolute; right: -0.08em; bottom: -0.4em; color: color-mix(in srgb, var(--color-accent) 5%, transparent 95%); font-family: var(--font-display); font-size: 18rem; line-height: 1; }
+.header > * { position: relative; z-index: 1; }
+.name { font-family: var(--font-display); font-size: clamp(3.5rem, 9vw, 6rem); font-weight: 500; }
+.id { color: var(--color-metal); font-family: var(--font-numeric); letter-spacing: 0.15em; }
+.trigrams { color: var(--color-accent-dark); letter-spacing: 0.12em; }
+.section { padding: clamp(1.5rem, 4vw, 2.5rem); border-color: var(--color-border-strong); border-radius: var(--radius-lg); background: var(--color-surface-strong); box-shadow: var(--shadow-soft), var(--shadow-inset); }
+.section h3 { display: flex; align-items: center; gap: 0.8rem; font-family: var(--font-display); font-size: 1.5rem; font-weight: 500; }
+.section h3::before { content: ''; width: 2rem; height: 2px; background: var(--color-metal); }
+.judgment { font-family: var(--font-display); font-size: 1.35rem; }
+.yaoList { gap: 0; border-top: 1px solid var(--color-border); }
+.yaoItem { min-height: 4rem; padding: 0.85rem 0.6rem; border-bottom: 1px solid var(--color-border); border-radius: 0; background: transparent; }
+.yaoPos { min-width: 3rem; color: var(--color-metal); }
+
+@media (max-width: 600px) { .header { min-height: 20rem; border-radius: var(--radius-lg); } .yaoItem { align-items: flex-start; flex-direction: column; gap: 0.2rem; } }

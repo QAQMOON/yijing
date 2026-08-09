@@ -263,3 +263,50 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Reports read as a personal archive. */
+.page { max-width: 1100px; }
+.hero { position: relative; min-height: 22rem; overflow: hidden; align-items: center; padding: clamp(2rem, 6vw, 4.8rem); border-color: transparent; border-radius: var(--radius-xl); background: var(--color-text-primary); box-shadow: var(--shadow-float); }
+.hero::after { content: '录'; position: absolute; right: -0.05em; bottom: -0.38em; color: rgba(255,255,255,0.04); font-family: var(--font-display); font-size: clamp(17rem, 37vw, 29rem); line-height: 1; transform: rotate(-8deg); }
+.hero > * { position: relative; z-index: 1; }
+.kicker { color: var(--color-metal-soft); letter-spacing: 0.25em; }
+.hero h1 { color: var(--color-bg-light); font-family: var(--font-display); font-size: clamp(3.5rem, 8vw, 6rem); font-weight: 500; }
+.hero p { max-width: 35rem; color: color-mix(in srgb, var(--color-bg-light) 60%, transparent 40%); }
+.heroActions { display: grid; grid-template-columns: repeat(2, minmax(8.5rem, 1fr)); }
+.heroActions a { min-height: 2.8rem; border-color: rgba(255,255,255,0.16); border-radius: var(--radius-pill); color: rgba(255,255,255,0.74); }
+.heroActions a:first-child { border-color: var(--color-bg-light); background: var(--color-bg-light); color: var(--color-text-primary); }
+
+.comboPanel { position: relative; overflow: hidden; grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.7fr); padding: clamp(1.6rem, 4vw, 3rem); border-color: var(--color-border-strong); border-radius: var(--radius-xl); background: var(--color-surface-strong); box-shadow: var(--shadow-soft), var(--shadow-inset); }
+.comboPanel::before { content: ''; position: absolute; inset: 0; width: 35%; background: linear-gradient(115deg, color-mix(in srgb, var(--color-accent) 7%, transparent 93%), transparent); pointer-events: none; }
+.comboPanel > * { position: relative; }
+.comboPanel h2, .cloudPanel h2, .sectionHead h2, .reportCard h2 { font-family: var(--font-display); font-size: 1.75rem; font-weight: 500; }
+.comboGrid { gap: 0.5rem; }
+.comboGrid span, .comboGrid strong { min-height: 3rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--color-bg) 35%, transparent 65%); }
+.comboGrid strong { background: var(--color-text-primary); color: var(--color-bg-light); }
+.comboAction { min-height: 3rem; border-color: var(--color-accent-dark); border-radius: var(--radius-pill); background: var(--color-accent-dark); }
+
+.cloudPanel { padding: 1.6rem 2rem; border: 0; border-left: 3px solid var(--color-metal); border-radius: 0 var(--radius-lg) var(--radius-lg) 0; background: color-mix(in srgb, var(--color-surface-strong) 64%, transparent 36%); }
+.cloudPanel div { gap: 0; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+.cloudPanel span { border-radius: 0; border-right: 1px solid var(--color-border); background: transparent; }
+.cloudPanel span:last-child { border-right: 0; }
+
+.sectionHead { align-items: center; }
+.sectionHead > span { padding: 0.25rem 0.7rem; border: 1px solid var(--color-metal-soft); border-radius: var(--radius-pill); }
+.filterBar { gap: 0; width: fit-content; padding: 0.25rem; border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-bg-dark) 50%, transparent 50%); }
+.filterBar button { min-height: 2.5rem; border: 0; border-radius: var(--radius-pill); background: transparent; }
+.filterBar .activeFilter { background: var(--color-text-primary); color: var(--color-bg-light); }
+.reportList { gap: 0.75rem; }
+.reportCard { padding: clamp(1.3rem, 3vw, 2.2rem); border-color: var(--color-border-strong); border-radius: var(--radius-lg); background: var(--color-surface-strong); box-shadow: var(--shadow-soft), var(--shadow-inset); }
+.reportMeta { letter-spacing: 0.04em; }
+.question { border-left: 2px solid var(--color-metal); border-radius: 0; background: color-mix(in srgb, var(--color-bg) 40%, transparent 60%); }
+.reportCard button { min-height: 2.4rem; border-radius: var(--radius-pill); }
+.empty { padding: 3.5rem; border-color: var(--color-border-strong); border-radius: var(--radius-xl); background: var(--color-surface-strong); box-shadow: var(--shadow-soft); }
+
+@media (max-width: 780px) {
+  .hero { min-height: auto; border-radius: var(--radius-lg); }
+  .heroActions { grid-template-columns: 1fr; }
+  .comboPanel { grid-template-columns: 1fr; border-radius: var(--radius-lg); }
+  .comboAction { width: 100%; }
+  .cloudPanel div { grid-template-columns: repeat(2, 1fr); }
+  .cloudPanel span { border-bottom: 1px solid var(--color-border); }
+}

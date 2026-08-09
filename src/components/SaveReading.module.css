@@ -15,3 +15,11 @@
 .confirmBtn:hover { background: var(--color-accent-dark); }
 .cancelBtn { padding: 6px 18px; border: 1px solid var(--color-border); background: transparent; color: var(--color-text-secondary); border-radius: 4px; font-family: var(--font-heading); font-size: 0.85rem; cursor: pointer; }
 .cancelBtn:hover { background: var(--color-bg-dark); }
+
+.wrapper { display: grid; justify-items: center; }
+.saveBtn, .confirmBtn, .cancelBtn { min-height: 2.7rem; padding: 0.45rem 1.2rem; border-radius: var(--radius-pill); letter-spacing: 0.04em; }
+.saveBtn { background: color-mix(in srgb, var(--color-surface-strong) 74%, transparent 26%); }
+.saveBtn:hover { box-shadow: 0 10px 24px color-mix(in srgb, var(--color-accent) 16%, transparent 84%); transform: translateY(-2px); }
+.form { width: min(100%, 24rem); padding: 1rem; border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg); background: var(--color-surface-strong); box-shadow: var(--shadow-soft); }
+.input { min-height: 2.8rem; border-radius: var(--radius-pill); background: var(--color-surface-strong); }
+.confirmBtn { background: var(--color-accent-dark); }

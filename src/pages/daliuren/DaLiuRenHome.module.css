@@ -17,3 +17,32 @@
 @media (max-width: 520px) {
   .timeRow { grid-template-columns: 1fr; gap: var(--space-sm); }
 }
+
+/* Three-plate entry — a contained ritual object. */
+.page { position: relative; max-width: 920px; padding: clamp(2.5rem, 7vw, 6rem); overflow: hidden; border: 1px solid var(--color-border-strong); border-radius: var(--radius-xl); background: var(--color-surface-strong); box-shadow: var(--shadow-float), var(--shadow-inset); }
+.page::before,
+.page::after { content: ''; position: absolute; border: 1px solid color-mix(in srgb, var(--color-metal) 15%, transparent 85%); border-radius: 50%; pointer-events: none; }
+.page::before { width: 32rem; height: 32rem; right: -15rem; top: -14rem; box-shadow: 0 0 0 4rem color-mix(in srgb, var(--color-metal) 3%, transparent 97%); }
+.page::after { width: 18rem; height: 18rem; left: -10rem; bottom: -8rem; }
+.title, .subtitle, .divider, .desc, .panel, .notice { position: relative; z-index: 1; }
+.title { font-family: var(--font-display); font-size: clamp(3.8rem, 9vw, 7rem); font-weight: 500; letter-spacing: 0.2em; text-indent: 0.2em; }
+.subtitle { margin-top: 0.75rem; margin-bottom: 1.5rem; color: var(--color-accent-dark); font-size: 0.8rem; letter-spacing: 0.25em; }
+.divider { width: 5.5rem; background: linear-gradient(90deg, transparent, var(--color-metal), transparent); }
+.desc { max-width: 45rem; margin: 0 auto 2.75rem; color: var(--color-text-secondary); font-size: 1rem; line-height: 2.05; text-align: left; }
+
+.panel { max-width: 42rem; grid-template-columns: 1fr minmax(15rem, 1.45fr) 1fr; align-items: end; gap: 0.75rem; padding: 1.25rem; border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--color-bg) 36%, transparent 64%); }
+.timeRow { grid-template-columns: 1fr; gap: 0.45rem; padding: 0 0.35rem; text-align: left; }
+.timeRow span { color: var(--color-accent-dark); font-family: var(--font-heading); font-size: 0.75rem; letter-spacing: 0.1em; }
+.timeRow input { min-height: 3rem; border-radius: var(--radius-sm); background: var(--color-surface-strong); }
+.btn, .btnOutline { min-height: 3rem; padding: 0.65rem 1rem; border-radius: var(--radius-pill); white-space: nowrap; }
+.btn { background: var(--color-accent-dark); }
+.btn:hover { box-shadow: 0 12px 28px color-mix(in srgb, var(--color-accent) 22%, transparent 78%); transform: translateY(-2px); }
+.btnOutline { background: var(--color-surface-strong); }
+.notice { max-width: 42rem; margin: 2rem auto 0; padding: 1rem 1.2rem; border: 0; border-left: 2px solid var(--color-metal); border-radius: 0; background: transparent; text-align: left; }
+
+@media (max-width: 720px) {
+  .page { padding: 3rem 1rem; border-radius: var(--radius-lg); }
+  .title { font-size: clamp(3.25rem, 18vw, 4.7rem); }
+  .panel { grid-template-columns: 1fr; }
+  .btn, .btnOutline { width: 100%; }
+}

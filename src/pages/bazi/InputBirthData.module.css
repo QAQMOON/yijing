@@ -51,3 +51,123 @@
   .lunarGrid { grid-template-columns: repeat(2, 1fr); }
   .actions { grid-template-columns: 1fr; }
 }
+
+/* Ceremonial form shell */
+.page {
+  position: relative;
+  max-width: 820px;
+  padding: clamp(2.5rem, 6vw, 5rem);
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--color-accent) 9%, transparent 91%), transparent 19rem),
+    var(--color-surface-strong);
+  box-shadow: var(--shadow-float), var(--shadow-inset);
+}
+
+.page::after {
+  content: '八字';
+  position: absolute;
+  top: 1.5rem;
+  right: 2rem;
+  color: color-mix(in srgb, var(--color-metal) 11%, transparent 89%);
+  font-family: var(--font-display);
+  font-size: clamp(4.5rem, 13vw, 8rem);
+  line-height: 1;
+  letter-spacing: -0.12em;
+  writing-mode: vertical-rl;
+  pointer-events: none;
+}
+
+.title,
+.subtitle,
+.divider,
+.form,
+.note { position: relative; z-index: 1; }
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 8vw, 5.25rem);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+}
+
+.subtitle { margin-top: 0.65rem; font-size: 0.86rem; letter-spacing: 0.12em; }
+
+.divider {
+  width: 5rem;
+  margin-bottom: 2.5rem;
+  background: linear-gradient(90deg, transparent, var(--color-metal), transparent);
+}
+
+.form {
+  gap: 0;
+  padding: 0.4rem 1.6rem;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-bg) 25%, transparent 75%);
+}
+
+.row,
+.lunarGrid {
+  min-height: 5rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.form > :nth-last-child(2) { border-bottom: 0; }
+
+.label,
+.lunarGrid span {
+  color: var(--color-accent-dark);
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+}
+
+.input,
+.lunarGrid input { min-height: 3rem; border-radius: var(--radius-sm); background: var(--color-surface-strong); }
+
+.segment {
+  gap: 0;
+  overflow: hidden;
+  padding: 0.25rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-bg-dark) 55%, transparent 45%);
+}
+
+.segment button { min-height: 2.55rem; border: 0; border-radius: var(--radius-pill); background: transparent; }
+.segment .active { background: var(--color-text-primary); color: var(--color-bg-light); box-shadow: 0 8px 20px rgba(32, 25, 20, 0.14); }
+
+.actions { margin: 1.5rem 0; gap: 0.75rem; }
+
+.btn,
+.btnGhost {
+  min-height: 3.25rem;
+  border-radius: var(--radius-pill);
+  letter-spacing: 0.08em;
+}
+
+.btn { background: var(--color-accent-dark); }
+.btn:hover { box-shadow: 0 12px 28px color-mix(in srgb, var(--color-accent) 22%, transparent 78%); transform: translateY(-2px); }
+.btnGhost { background: var(--color-surface-strong); }
+
+.note {
+  max-width: 36rem;
+  margin-top: 1.5rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--color-metal);
+  line-height: 1.7;
+  text-align: left;
+}
+
+@media (max-width: 640px) {
+  .page { padding: 2.75rem 1rem; border-radius: var(--radius-lg); }
+  .page::after { opacity: 0.55; right: 0.8rem; }
+  .form { padding: 0 0.75rem; }
+  .row { min-height: auto; }
+  .lunarGrid { min-height: auto; padding: 1rem 0; }
+}

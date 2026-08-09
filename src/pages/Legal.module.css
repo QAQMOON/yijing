@@ -86,3 +86,26 @@
     flex-direction: column;
   }
 }
+
+/* Long-form legal copy keeps the same editorial cadence. */
+.page { position: relative; max-width: 920px; padding: clamp(2.2rem, 6vw, 5rem); border: 1px solid var(--color-border-strong); border-radius: var(--radius-xl); background: var(--color-surface-strong); box-shadow: var(--shadow-float), var(--shadow-inset); }
+.page::before { content: ''; position: absolute; top: 2rem; bottom: 2rem; left: clamp(1rem, 3vw, 2.25rem); width: 1px; background: linear-gradient(var(--color-accent), var(--color-metal-soft), transparent); }
+.eyebrow { padding-left: 1.5rem; color: var(--color-metal); font-family: var(--font-numeric); letter-spacing: 0.25em; }
+.title { padding-left: 1.5rem; font-family: var(--font-display); font-size: clamp(3.2rem, 8vw, 5.5rem); font-weight: 500; letter-spacing: 0.1em; }
+.updated { padding-left: 1.5rem; margin-bottom: 2.5rem; }
+.section { position: relative; padding: 1.6rem 1.5rem 1.6rem clamp(1.5rem, 4vw, 3rem); border-top-color: var(--color-border-strong); }
+.section::before { content: ''; position: absolute; top: 2.05rem; left: 0; width: 0.5rem; height: 0.5rem; border: 1px solid var(--color-metal); background: var(--color-surface-strong); transform: rotate(45deg); }
+.section h2 { font-family: var(--font-display); font-size: 1.55rem; font-weight: 500; letter-spacing: 0.06em; }
+.section p, .section li { line-height: 2; }
+.section li { margin-bottom: 0.4rem; padding-left: 0.35rem; }
+.roadmap { gap: 0.7rem; }
+.stage { padding: 1.5rem; border-color: var(--color-border-strong); border-radius: var(--radius-md); background: color-mix(in srgb, var(--color-bg) 28%, transparent 72%); box-shadow: var(--shadow-inset); }
+.stageHeader h2 { font-family: var(--font-display); font-size: 1.35rem; font-weight: 500; }
+.status { padding: 0.25rem 0.65rem; border: 1px solid var(--color-metal-soft); border-radius: var(--radius-pill); }
+
+@media (max-width: 600px) {
+  .page { padding: 2.8rem 1rem; border-radius: var(--radius-lg); }
+  .page::before { left: 0.75rem; }
+  .title, .eyebrow, .updated { padding-left: 0.8rem; }
+  .section { padding-right: 0; }
+}

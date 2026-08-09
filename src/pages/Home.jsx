@@ -19,6 +19,7 @@ const FEATURE_MATRIX = [
     to: '/liuyao',
     meta: '免费排盘',
     tags: ['AI 解读', '古籍依据'],
+    variant: 'wide',
   },
   {
     icon: '命',
@@ -27,6 +28,7 @@ const FEATURE_MATRIX = [
     to: '/bazi',
     meta: '免费排盘',
     tags: ['AI 解读', '大运'],
+    variant: 'tall',
   },
   {
     icon: '星',
@@ -35,6 +37,7 @@ const FEATURE_MATRIX = [
     to: '/ziwei',
     meta: '免费排盘',
     tags: ['星曜说明', '宫位'],
+    variant: 'wide',
   },
   {
     icon: '合',
@@ -43,6 +46,7 @@ const FEATURE_MATRIX = [
     to: '/reports/combined',
     meta: '综合报告',
     tags: ['综合报告', 'AI 解读'],
+    variant: 'compact',
   },
   {
     icon: '典',
@@ -51,6 +55,7 @@ const FEATURE_MATRIX = [
     to: '/classics',
     meta: '资料库',
     tags: ['古籍依据', '术语库'],
+    variant: 'compact',
   },
   {
     icon: '袋',
@@ -59,6 +64,7 @@ const FEATURE_MATRIX = [
     to: '/tools',
     meta: '小工具',
     tags: ['时辰换算', '空亡'],
+    variant: 'compact',
   },
 ];
 
@@ -79,27 +85,61 @@ export default function Home() {
         path="/"
       />
 
-      <section className={styles.dailySection}>
-        <div className={styles.dailyCard}>
-          <p className={styles.date}>{formatDateCN()} · 今日一卦</p>
-          <h1 className={styles.hexagramName}>{getHexagramFullName(hexagram)}</h1>
-          <HexagramDisplay lines={hexagram.lines} size="large" />
-          <p className={styles.judgment}>{hexagram.judgment}</p>
-          {hexagram.image && (
-            <p className={styles.image}>《象》曰：{hexagram.image}</p>
-          )}
-          <p className={styles.meaning}>{hexagram.meaning}</p>
-          <SaveReading
-            onSave={(data) => saveReading({ type: 'daily', hexagramId: hexagram.id, ...data })}
-            hexagram={hexagram}
-          />
+      <section className={styles.productHero}>
+        <div className={styles.heroShell}>
+          <div className={styles.heroCopy}>
+            <p className={styles.brandLine}><span>{BRAND_NAME}</span> · {tagline}</p>
+            <h1>
+              <span>以卦问事，</span>
+              <em>以命观人</em>
+            </h1>
+            <p className={styles.heroLead}>
+              先把盘排清楚，再谈判断。六爻、八字、紫微与合参报告，共用一套可回看、可核对的资料结构。
+            </p>
+            <div className={styles.heroActions}>
+              <Link to="/liuyao/cast" className={styles.primaryAction}>
+                <span>开始起卦</span><i aria-hidden="true">↗</i>
+              </Link>
+              <Link to="/bazi" className={styles.secondaryAction}>查看八字</Link>
+            </div>
+            <div className={styles.heroFacts} aria-label="产品特点">
+              <span>排盘免费</span>
+              <span>报告按次</span>
+              <span>记录可回看</span>
+            </div>
+          </div>
         </div>
+
+        <aside className={styles.dailySection} aria-label="今日一卦">
+          <div className={styles.dailyCard}>
+            <div className={styles.dailyTop}>
+              <p className={styles.date}>{formatDateCN()}</p>
+              <span>今日卦气</span>
+            </div>
+            <h2 className={styles.hexagramName}>{getHexagramFullName(hexagram)}</h2>
+            <div className={styles.hexagramStage}>
+              <HexagramDisplay lines={hexagram.lines} size="large" />
+            </div>
+            <p className={styles.judgment}>{hexagram.judgment}</p>
+            {hexagram.image && (
+              <p className={styles.image}>《象》曰：{hexagram.image}</p>
+            )}
+            <p className={styles.meaning}>{hexagram.meaning}</p>
+            <SaveReading
+              onSave={(data) => saveReading({ type: 'daily', hexagramId: hexagram.id, ...data })}
+              hexagram={hexagram}
+            />
+          </div>
+        </aside>
       </section>
 
       <section className={styles.matrixSection}>
         <div className={styles.sectionHead}>
-          <h2>功能矩阵</h2>
-          <p>工具免费可用，AI 深度解读按积分消耗，双术合参用于深度报告。</p>
+          <div>
+            <span>01 · 工具</span>
+            <h2>从一念所问，到一生所观</h2>
+          </div>
+          <p>排盘工具直接使用；需要更深入时，再进入报告与古籍资料。</p>
         </div>
         <div className={styles.cardGrid}>
           {FEATURE_MATRIX.map((item) => (
@@ -108,57 +148,51 @@ export default function Home() {
         </div>
       </section>
 
-      <section className={styles.productHero}>
-        <div className={styles.heroCopy}>
-          <p className={styles.brandLine}>{BRAND_NAME} · {tagline}</p>
-          <h2>免费排盘，AI 引经据典解读</h2>
-          <p className={styles.heroLead}>
-            六爻、八字、紫微先排清楚，再用 AI 生成可追溯报告。
-          </p>
-          <div className={styles.heroActions}>
-            <Link to="/liuyao/cast">开始排盘</Link>
-            <Link to="/classics">看古籍依据</Link>
-          </div>
-        </div>
-        <div className={styles.heroPanel} aria-label="AI 解读产品能力">
+      <section className={styles.storyGrid}>
+        <article className={styles.heroPanel} aria-label="报告形成方式">
           <div className={styles.panelTop}>
-            <span>AI 报告结构</span>
-            <strong>古籍依据层</strong>
+            <span>02 · 报告</span>
+            <strong>判断从哪里来</strong>
           </div>
+          <p className={styles.panelIntro}>报告不只给一句结论，而是把资料、术语、推断与现实建议依次展开。</p>
           <div className={styles.panelRows}>
-            <span>卦辞、彖象、动爻</span>
-            <span>纳甲、六亲、世应</span>
-            <span>十神、星曜、节气</span>
-            <span>结论、依据、建议、提醒</span>
+            <span><i>01</i>排盘资料</span>
+            <span><i>02</i>古籍术语</span>
+            <span><i>03</i>结构判断</span>
+            <span><i>04</i>现实建议</span>
           </div>
-          <Link to="/reports" className={styles.panelLink}>进入报告历史</Link>
-        </div>
-      </section>
+          <Link to="/reports" className={styles.panelLink}>
+            <span>进入报告历史</span><i aria-hidden="true">↗</i>
+          </Link>
+        </article>
 
-      <section className={styles.appPanel}>
-        <div>
-          <h2>登录、积分与 AI 解读</h2>
-          <p>登录后可领取试用积分，六爻、八字、紫微结果页已支持 AI 解读并保存报告。</p>
-        </div>
-        <div className={styles.appActions}>
-          <Link to="/account">登录账户</Link>
-          <Link to="/pricing">查看套餐</Link>
-        </div>
-      </section>
+        <article className={styles.appPanel}>
+          <div className={styles.appCopy}>
+            <span>03 · 账户</span>
+            <h2>登录后，报告与积分都留在账户里</h2>
+            <p>排盘仍可免费使用；登录用于保存 AI 报告、查看积分流水和跨设备回看。</p>
+          </div>
+          <div className={styles.appActions}>
+            <Link to="/account">登录账户</Link>
+            <Link to="/pricing">查看套餐</Link>
+          </div>
+        </article>
 
-      <section className={styles.triplePanel}>
-        <div>
-          <h2>双术合参</h2>
-          <p>把八字长期结构和六爻当下问事放到同一份 AI 报告里，紫微作为后续扩展。</p>
-        </div>
-        <div className={styles.tripleGrid}>
-          <span>八字</span>
-          <span>六爻</span>
-          <span>紫微后续</span>
-          <strong>综合报告</strong>
-        </div>
+        <article className={styles.triplePanel}>
+          <div className={styles.tripleCopy}>
+            <span>04 · 合参</span>
+            <h2>长期结构与当下问事，放进同一份报告</h2>
+            <p>八字看长期结构，六爻看眼前问题；紫微作为下一阶段扩展。</p>
+          </div>
+          <div className={styles.tripleGrid} aria-label="双术合参结构">
+            <span><small>长期</small>八字</span>
+            <span><small>当下</small>六爻</span>
+            <span><small>后续</small>紫微</span>
+            <strong>双术合参报告</strong>
+          </div>
+          <Link to="/reports/combined" className={styles.tripleLink}>开始合参 <span aria-hidden="true">↗</span></Link>
+        </article>
       </section>
-
     </div>
   );
 }

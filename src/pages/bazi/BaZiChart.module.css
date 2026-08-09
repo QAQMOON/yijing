@@ -580,3 +580,72 @@
   .aiThinking { grid-template-columns: 1fr; }
   .aiBasis { display: grid; }
 }
+
+/* Result pages should feel like instruments, not dashboards. */
+.page { max-width: 1140px; }
+.backLink { display: inline-flex; min-height: 2.4rem; padding: 0 0.9rem; align-items: center; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-surface-strong) 72%, transparent 28%); }
+.topInfo { position: relative; overflow: hidden; gap: 0; padding: clamp(1.8rem, 5vw, 3.5rem); border: 0; border-radius: var(--radius-xl); background: var(--color-text-primary); box-shadow: var(--shadow-float); }
+.topInfo::after { content: '命'; position: absolute; right: -0.07em; bottom: -0.38em; color: rgba(255,255,255,0.035); font-family: var(--font-display); font-size: clamp(15rem, 34vw, 27rem); line-height: 1; transform: rotate(-8deg); }
+.infoLine { position: relative; z-index: 1; min-height: 3.25rem; padding: 0.6rem 0; border-bottom: 1px solid rgba(255,255,255,0.1); color: rgba(247,242,233,0.58); }
+.infoLine:last-child { border-bottom: 0; }
+.infoLine > span { color: var(--color-metal-soft); letter-spacing: 0.1em; }
+.infoLine strong { color: var(--color-bg-light); }
+.infoLine em { color: rgba(247,242,233,0.42); }
+
+.stewardPanel { padding: clamp(1.4rem, 4vw, 2.5rem); border-color: var(--color-border-strong); border-radius: var(--radius-xl); background: var(--color-surface-strong); box-shadow: var(--shadow-soft), var(--shadow-inset); }
+.stewardHead h2 { font-family: var(--font-display); font-size: 1.7rem; font-weight: 500; }
+.stewardHead > span { border: 1px solid var(--color-metal-soft); background: transparent; }
+.stewardFacts { gap: 0; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+.stewardFacts div { min-height: 7.5rem; padding: 1.2rem; border: 0; border-right: 1px solid var(--color-border); border-radius: 0; background: transparent; }
+.stewardFacts div:last-child { border-right: 0; }
+.stewardFacts strong { font-family: var(--font-display); font-size: 1.2rem; font-weight: 500; }
+.stewardLuck span { min-height: 2.2rem; border: 1px solid var(--color-border); background: transparent; }
+
+.pillars { gap: 0.75rem; }
+.pillar { position: relative; overflow: hidden; min-height: 390px; padding: 1.5rem 1.1rem; border-color: var(--color-border-strong); border-radius: var(--radius-lg); background: linear-gradient(155deg, var(--color-surface-strong), color-mix(in srgb, var(--color-bg-dark) 42%, var(--color-surface-strong) 58%)); box-shadow: var(--shadow-soft), var(--shadow-inset); }
+.pillar::after { content: ''; position: absolute; right: -2rem; bottom: -2rem; width: 7rem; height: 7rem; border: 1px solid color-mix(in srgb, var(--color-metal) 12%, transparent 88%); border-radius: 50%; }
+.dayPillar { border-color: var(--color-accent); background: linear-gradient(155deg, var(--color-surface-strong), color-mix(in srgb, var(--color-accent) 8%, var(--color-surface-strong) 92%)); box-shadow: var(--shadow-float), inset 0 0 0 0.45rem color-mix(in srgb, var(--color-accent) 4%, transparent 96%); }
+.pillarTop { border-bottom: 1px solid var(--color-border); padding-bottom: 0.65rem; }
+.pillarTop i { border-radius: var(--radius-pill); background: var(--color-accent-dark); }
+.stemBranch { margin: 0.8rem 0; }
+.stem, .branch { font-family: var(--font-display); font-size: 3rem; font-weight: 500; }
+.full { font-family: var(--font-display); font-size: 1.4rem; font-weight: 500; }
+.metaList { position: relative; z-index: 1; }
+
+.section { margin-bottom: 3.5rem; }
+.sectionHead { padding-bottom: 0.8rem; border-bottom: 1px solid var(--color-border-strong); }
+.sectionHead h2 { font-family: var(--font-display); font-size: 1.8rem; font-weight: 500; }
+.luckGrid { gap: 0.55rem; }
+.luckCard { min-height: 11.5rem; border-color: var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface-strong); box-shadow: var(--shadow-inset); }
+.luckCard:hover { border-color: var(--color-metal); box-shadow: var(--shadow-soft); transform: translateY(-2px); }
+.luckChars strong { font-family: var(--font-display); font-size: 1.8rem; font-weight: 500; }
+.flowYearPanel { padding-top: 2rem; }
+.flowColumn { border-color: var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface-strong); }
+.flowColumnHead { background: var(--color-text-primary); color: var(--color-bg-light); }
+.flowItem { border-bottom-color: var(--color-border); }
+.shenShaList { padding: 1.5rem; border-color: var(--color-border-strong); border-radius: var(--radius-lg); background: var(--color-surface-strong); box-shadow: var(--shadow-soft), var(--shadow-inset); }
+.shenShaRow { padding: 0.8rem 0; border-bottom: 1px solid var(--color-border); }
+.shenShaRow:last-child { border-bottom: 0; }
+.shenShaRow i { border: 1px solid var(--color-border); background: transparent; }
+
+.aiReadingHead h2 { font-family: var(--font-display); font-size: 1.8rem; font-weight: 500; }
+.costBadge { border: 1px solid var(--color-metal-soft); background: transparent; }
+.aiReadingCard { padding: clamp(1.4rem, 4vw, 2.4rem); border-color: var(--color-border-strong); border-radius: var(--radius-xl); background: var(--color-surface-strong); box-shadow: var(--shadow-soft), var(--shadow-inset); }
+.aiNotice, .aiBasis { border-color: var(--color-border-strong); border-radius: var(--radius-md); background: color-mix(in srgb, var(--color-bg) 34%, transparent 66%); }
+.aiButton, .aiInlineLink { min-height: 2.9rem; border-radius: var(--radius-pill); }
+.aiButton { border-color: var(--color-accent-dark); background: var(--color-accent-dark); }
+.aiButton:hover { box-shadow: 0 12px 28px color-mix(in srgb, var(--color-accent) 22%, transparent 78%); transform: translateY(-2px); }
+.aiThinking { border-color: var(--color-metal-soft); border-radius: var(--radius-md); background: linear-gradient(135deg, color-mix(in srgb, var(--color-metal) 8%, var(--color-surface-strong) 92%), var(--color-surface-strong)); }
+.aiThinkingOrb { background: var(--color-text-primary); }
+.aiResult { padding-top: 1.5rem; }
+
+@media (max-width: 980px) {
+  .stewardFacts div { border-right: 0; border-bottom: 1px solid var(--color-border); }
+  .stewardFacts div:last-child { border-bottom: 0; }
+}
+
+@media (max-width: 560px) {
+  .topInfo { border-radius: var(--radius-lg); }
+  .pillar { min-height: auto; }
+  .stewardPanel, .aiReadingCard { border-radius: var(--radius-lg); }
+}

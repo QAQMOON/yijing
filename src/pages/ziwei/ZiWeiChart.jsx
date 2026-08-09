@@ -337,7 +337,7 @@ export default function ZiWeiChart() {
 
       <div className={styles.frame}>
         <div className={styles.frameTitle}>紫微斗数</div>
-        <div className={styles.chartGrid}>
+        <div className={styles.chartGrid} data-reveal-skip>
           {chart.palaces.map((palace) => <PalaceCell key={palace.index} palace={palace} />)}
           <CenterPanel chart={chart} />
         </div>

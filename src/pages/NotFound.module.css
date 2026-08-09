@@ -35,3 +35,14 @@
   background: var(--color-accent);
   color: #fff;
 }
+
+.page { position: relative; max-width: 920px; min-height: 38rem; margin: 0 auto; display: grid; align-content: center; overflow: hidden; padding: 3rem 1.25rem; border: 1px solid var(--color-border-strong); border-radius: var(--radius-xl); background: var(--color-text-primary); box-shadow: var(--shadow-float); }
+.page::before { content: '无'; position: absolute; right: -0.08em; bottom: -0.38em; color: rgba(255,255,255,0.035); font-family: var(--font-display); font-size: clamp(20rem, 48vw, 37rem); line-height: 1; transform: rotate(-8deg); }
+.page > * { position: relative; z-index: 1; }
+.code { margin-bottom: 1.5rem; color: var(--color-metal-soft); font-family: var(--font-numeric); font-size: clamp(1rem, 3vw, 1.4rem); letter-spacing: 0.45em; }
+.title { color: var(--color-bg-light); font-family: var(--font-display); font-size: clamp(3.5rem, 9vw, 6.5rem); font-weight: 500; }
+.text { max-width: 32rem; margin: 0 auto 2rem; color: rgba(247,242,233,0.58); line-height: 1.9; }
+.link { min-height: 3rem; padding: 0.65rem 1.5rem; border-color: rgba(247,242,233,0.35); border-radius: var(--radius-pill); color: var(--color-bg-light); }
+.link:hover { border-color: var(--color-bg-light); background: var(--color-bg-light); color: var(--color-text-primary); }
+
+@media (max-width: 600px) { .page { min-height: 31rem; border-radius: var(--radius-lg); } }

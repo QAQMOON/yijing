@@ -41,3 +41,12 @@
   margin-top: var(--space-xs);
   margin-bottom: 0;
 }
+
+.card { position: relative; min-height: 15.5rem; overflow: hidden; justify-content: center; padding: 1.4rem; border-color: var(--color-border-strong); border-radius: var(--radius-lg); background: linear-gradient(150deg, var(--color-surface-strong), color-mix(in srgb, var(--color-bg-dark) 38%, var(--color-surface-strong) 62%)); box-shadow: var(--shadow-soft), var(--shadow-inset); }
+.card::after { content: '卦'; position: absolute; right: -0.1em; bottom: -0.3em; color: color-mix(in srgb, var(--color-accent) 4%, transparent 96%); font-family: var(--font-display); font-size: 7rem; line-height: 1; pointer-events: none; }
+.card > * { position: relative; z-index: 1; }
+.card:hover { border-color: var(--color-metal); box-shadow: var(--shadow-float), var(--shadow-inset); transform: translateY(-5px); }
+.info { display: grid; justify-items: center; gap: 0.15rem; }
+.id { color: var(--color-metal); font-family: var(--font-numeric); letter-spacing: 0.08em; }
+.name { font-family: var(--font-display); font-size: 1.4rem; font-weight: 500; }
+.meaning { font-size: 0.78rem; }
