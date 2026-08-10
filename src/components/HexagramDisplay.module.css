@@ -7,7 +7,24 @@
 }
 
 .line {
-  transition: all 0.3s;
+  transform-origin: center;
+  animation: hexagramLineReveal 720ms var(--ease-premium) both;
+  animation-delay: calc(var(--line-index) * 72ms);
+  transition:
+    background-color var(--duration-fast) var(--ease-premium),
+    transform var(--duration-normal) var(--ease-premium);
+}
+
+@keyframes hexagramLineReveal {
+  from {
+    opacity: 0;
+    transform: scaleX(0.18) translateY(0.35rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: scaleX(1) translateY(0);
+  }
 }
 
 /* Yang line: solid bar */
@@ -88,3 +105,9 @@
 
 .small .yin::before { left: 0; }
 .small .yin::after { right: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .line {
+    animation: none;
+  }
+}

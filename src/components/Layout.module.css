@@ -20,10 +20,10 @@
   left: -11rem;
   width: 22rem;
   height: 22rem;
-  border: 1px solid color-mix(in srgb, var(--color-metal) 18%, transparent 82%);
+  border: 1px solid color-mix(in srgb, var(--color-metal) 25%, transparent 75%);
   box-shadow:
-    0 0 0 4rem color-mix(in srgb, var(--color-metal) 3%, transparent 97%),
-    0 0 0 8rem color-mix(in srgb, var(--color-metal) 2%, transparent 98%);
+    0 0 0 4rem color-mix(in srgb, var(--color-metal) 4%, transparent 96%),
+    0 0 0 8rem color-mix(in srgb, var(--color-accent) 2.5%, transparent 97.5%);
 }
 
 .layout::after {
@@ -31,7 +31,7 @@
   bottom: 18rem;
   width: 13rem;
   height: 13rem;
-  background: radial-gradient(circle, color-mix(in srgb, var(--color-accent) 9%, transparent 91%), transparent 68%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-jade) 13%, transparent 87%), transparent 68%);
 }
 
 .main {

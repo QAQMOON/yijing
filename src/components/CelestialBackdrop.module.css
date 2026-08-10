@@ -1,0 +1,172 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.backdrop::before,
+.backdrop::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(20px);
+}
+
+.backdrop::before {
+  top: -16rem;
+  left: -11rem;
+  width: 36rem;
+  height: 36rem;
+  background: radial-gradient(circle, rgba(149, 43, 35, 0.14), transparent 68%);
+}
+
+.backdrop::after {
+  right: -8rem;
+  bottom: -13rem;
+  width: 31rem;
+  height: 31rem;
+  background: radial-gradient(circle, rgba(60, 88, 74, 0.12), transparent 70%);
+}
+
+.inkWash {
+  position: absolute;
+  inset: 0;
+  opacity: 0.34;
+  background:
+    radial-gradient(ellipse at 72% 18%, rgba(111, 31, 28, 0.07), transparent 30%),
+    radial-gradient(ellipse at 22% 74%, rgba(32, 27, 23, 0.055), transparent 34%),
+    linear-gradient(115deg, transparent 0 48%, rgba(184, 154, 90, 0.035) 50%, transparent 52%);
+}
+
+.compass {
+  position: absolute;
+  top: clamp(8rem, 18vh, 15rem);
+  right: clamp(-19rem, -13vw, -9rem);
+  width: clamp(30rem, 48vw, 47rem);
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--color-metal) 22%, transparent 78%);
+  border-radius: 50%;
+  opacity: 0.28;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.compass::before,
+.compass::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+}
+
+.compass::before {
+  inset: 8%;
+  border: 1px solid color-mix(in srgb, var(--color-metal) 38%, transparent 62%);
+  box-shadow:
+    0 0 0 2.8rem color-mix(in srgb, var(--color-metal) 2.6%, transparent 97.4%),
+    inset 0 0 0 2.8rem color-mix(in srgb, var(--color-accent) 2%, transparent 98%);
+}
+
+.compass::after {
+  inset: 24%;
+  border: 1px dashed color-mix(in srgb, var(--color-accent) 31%, transparent 69%);
+}
+
+.compassRays {
+  position: absolute;
+  inset: 2%;
+  border-radius: 50%;
+  opacity: 0.48;
+  background: repeating-conic-gradient(
+    from 22.5deg,
+    color-mix(in srgb, var(--color-metal) 38%, transparent 62%) 0 0.45deg,
+    transparent 0.45deg 44.55deg,
+    color-mix(in srgb, var(--color-metal) 38%, transparent 62%) 44.55deg 45deg
+  );
+  -webkit-mask: radial-gradient(circle, transparent 0 39%, #000 39.3% 39.7%, transparent 40% 67%, #000 67.3% 67.7%, transparent 68%);
+  mask: radial-gradient(circle, transparent 0 39%, #000 39.3% 39.7%, transparent 40% 67%, #000 67.3% 67.7%, transparent 68%);
+}
+
+.compassCore {
+  position: absolute;
+  inset: 37%;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent 70%);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-bg-light) 35%, transparent 65%);
+  color: var(--color-accent-dark);
+}
+
+.compassCore span {
+  font-family: var(--font-numeric);
+  font-size: 0.52rem;
+  letter-spacing: 0.22em;
+}
+
+.compassCore strong {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.trigram {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: var(--color-text-secondary);
+  font-family: var(--font-heading);
+  font-size: clamp(0.85rem, 1.4vw, 1.25rem);
+  transform:
+    translate(-50%, -50%)
+    rotate(calc(var(--trigram-index) * 45deg))
+    translateY(clamp(-19rem, -20vw, -12rem))
+    rotate(calc(var(--trigram-index) * -45deg));
+}
+
+.cloudBand {
+  position: absolute;
+  top: 31%;
+  left: -2rem;
+  width: 28rem;
+  height: 9rem;
+  opacity: 0.11;
+  transform: rotate(-7deg);
+  background-image: url("data:image/svg+xml,%3Csvg width='240' height='84' viewBox='0 0 240 84' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M8 52h36c0-14 10-24 25-24 10 0 18 4 23 12 7-19 24-31 44-31 27 0 48 19 51 43h45M40 67h70c0-10 8-18 19-18 8 0 15 4 18 10 7-10 18-16 31-16 20 0 36 10 42 24' fill='none' stroke='%239a8054' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 15rem 5.25rem;
+}
+
+.sideScript {
+  position: absolute;
+  top: 43%;
+  left: clamp(0.5rem, 2vw, 2.25rem);
+  color: color-mix(in srgb, var(--color-accent) 38%, transparent 62%);
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  letter-spacing: 0.45em;
+  writing-mode: vertical-rl;
+}
+
+@media (max-width: 820px) {
+  .compass {
+    top: 10rem;
+    right: -21rem;
+    width: 35rem;
+    opacity: 0.19;
+  }
+
+  .cloudBand,
+  .sideScript {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compass {
+    will-change: auto;
+  }
+}

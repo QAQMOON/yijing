@@ -4,7 +4,7 @@ import styles from './ToolCard.module.css';
 export default function ToolCard({ icon, title, description, to, tags = [], meta, variant = 'default' }) {
   return (
     <Link to={to} className={styles.card} data-variant={variant}>
-      <div className={styles.core}>
+      <div className={styles.core} data-symbol={icon}>
         <div className={styles.cardTop}>
           <div className={styles.icon}>{icon}</div>
           {meta && <span className={styles.meta}>{meta}</span>}

@@ -7,6 +7,7 @@ export default function HexagramDisplay({ lines, size = 'normal' }) {
         <div
           key={i}
           className={`${styles.line} ${line === 1 ? styles.yang : styles.yin}`}
+          style={{ '--line-index': i }}
         />
       ))}
     </div>

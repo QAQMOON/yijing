@@ -88,11 +88,18 @@ export default function Home() {
       <section className={styles.productHero}>
         <div className={styles.heroShell}>
           <div className={styles.heroCopy}>
+            <div className={styles.heroSeal} aria-hidden="true">
+              <span>观象</span>
+              <span>知变</span>
+            </div>
             <p className={styles.brandLine}><span>{BRAND_NAME}</span> · {tagline}</p>
             <h1>
               <span>以卦问事，</span>
               <em>以命观人</em>
             </h1>
+            <div className={styles.heroRule} aria-hidden="true">
+              <span>乾</span><i /><b>天地人</b><i /><span>坤</span>
+            </div>
             <p className={styles.heroLead}>
               先把盘排清楚，再谈判断。六爻、八字、紫微与合参报告，共用一套可回看、可核对的资料结构。
             </p>
@@ -112,6 +119,10 @@ export default function Home() {
 
         <aside className={styles.dailySection} aria-label="今日一卦">
           <div className={styles.dailyCard}>
+            <div className={styles.dailyCompass} aria-hidden="true">
+              <span>乾</span><span>兑</span><span>离</span><span>震</span>
+              <span>巽</span><span>坎</span><span>艮</span><span>坤</span>
+            </div>
             <div className={styles.dailyTop}>
               <p className={styles.date}>{formatDateCN()}</p>
               <span>今日卦气</span>
