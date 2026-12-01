@@ -1,10 +1,11 @@
 import { BRANCHES, getHourBranchIndex, getDayPillar } from './baziCalc.js';
+import { getDatePartsInTimeZone } from './dateTime.js';
 
 const EARTH_PLATE = ['巳','午','未','申','辰','','酉','卯','','戌','寅','丑','子','亥'];
 const RING_BRANCHES = ['巳','午','未','申','酉','戌','亥','子','丑','寅','卯','辰'];
 const GENERALS = ['贵人','腾蛇','朱雀','六合','勾陈','青龙','天空','白虎','太常','玄武','太阴','天后'];
 
-const MONTH_GENERAL = ['丑','子','亥','戌','酉','申','未','午','巳','辰','卯','寅'];
+const MONTH_GENERAL_BY_CIVIL_MONTH = ['丑','子','亥','戌','酉','申','未','午','巳','辰','卯','寅'];
 
 function rotate(list, offset) {
   return list.map((_, index) => list[(index + offset) % list.length]);
@@ -19,10 +20,11 @@ function mapBranchesToRing(branches) {
 }
 
 export function calculateDaLiuRen(date = new Date()) {
-  const month = date.getMonth();
-  const hourIndex = getHourBranchIndex(date.getHours());
-  const dayPillar = getDayPillar(date);
-  const monthGeneral = MONTH_GENERAL[month];
+  const parts = getDatePartsInTimeZone(date, 'Asia/Shanghai');
+  const hourIndex = getHourBranchIndex(parts.hour);
+  const chinaDate = new Date(Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour - 8, parts.minute));
+  const dayPillar = getDayPillar(chinaDate);
+  const monthGeneral = MONTH_GENERAL_BY_CIVIL_MONTH[parts.month - 1];
   const monthGeneralIndex = RING_BRANCHES.indexOf(monthGeneral);
   const heavenOffset = (monthGeneralIndex - hourIndex + RING_BRANCHES.length) % RING_BRANCHES.length;
   const heavenBranches = rotate(RING_BRANCHES, heavenOffset);
@@ -43,7 +45,7 @@ export function calculateDaLiuRen(date = new Date()) {
   ];
 
   return {
-    date,
+    date: chinaDate,
     dayPillar,
     hourBranch: BRANCHES[hourIndex],
     monthGeneral,

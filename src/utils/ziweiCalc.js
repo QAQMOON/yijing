@@ -1,4 +1,6 @@
 import { astro } from 'iztro';
+import { LunarYear } from 'lunar-javascript';
+import { getDatePartsInTimeZone } from './dateTime.js';
 
 const PALACE_COORDS = {
   3: { row: 1, col: 1 },
@@ -44,6 +46,55 @@ function hourToTimeIndex(hour) {
 
 function normalizeGender(gender) {
   return gender === 'female' || gender === '女' ? '女' : '男';
+}
+
+export function getLunarMonthDays(year, month, isLeapMonth = false) {
+  const numericYear = Number(year);
+  const numericMonth = Number(month);
+  if (!Number.isInteger(numericYear) || !Number.isInteger(numericMonth) || numericMonth < 1 || numericMonth > 12) return 0;
+
+  try {
+    return LunarYear.fromYear(numericYear).getMonth(isLeapMonth ? -numericMonth : numericMonth)?.getDayCount() || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function getLunarLeapMonth(year) {
+  const numericYear = Number(year);
+  if (!Number.isInteger(numericYear)) return 0;
+
+  try {
+    return LunarYear.fromYear(numericYear).getLeapMonth();
+  } catch {
+    return 0;
+  }
+}
+
+export function validateZiWeiInput(options) {
+  const year = Number(options?.year);
+  const month = Number(options?.month);
+  const day = Number(options?.day);
+  const hour = Number(options?.hour);
+  const minute = Number(options?.minute ?? 0);
+  const calendar = options?.calendar || 'solar';
+
+  if (!['solar', 'lunar'].includes(calendar)) return '请选择公历或农历。';
+  if (!Number.isInteger(year) || year < 1900 || year > 2100) return '出生年份需在 1900–2100 年之间。';
+  if (!Number.isInteger(month) || month < 1 || month > 12) return '请输入有效的月份。';
+  if (!Number.isInteger(hour) || hour < 0 || hour > 23 || !Number.isInteger(minute) || minute < 0 || minute > 59) return '请输入有效的出生时辰。';
+
+  const maxDay = calendar === 'lunar'
+    ? getLunarMonthDays(year, month, options?.isLeapMonth === true || options?.isLeapMonth === 'true')
+    : new Date(year, month, 0).getDate();
+  if (maxDay === 0) return '该农历月份不存在，请检查年份、月份和闰月选项。';
+  if (!Number.isInteger(day) || day < 1 || day > maxDay) {
+    return calendar === 'lunar'
+      ? `该农历月份只有 ${maxDay} 天，请选择有效的日期。`
+      : `该公历月份只有 ${maxDay} 天，请选择有效的日期。`;
+  }
+
+  return '';
 }
 
 function starText(star) {
@@ -109,18 +160,22 @@ function buildAstrolabe(options) {
 
 export function calculateZiWei(options = {}) {
   const now = new Date();
+  const nowParts = getDatePartsInTimeZone(now, 'Asia/Shanghai');
   const normalized = {
     calendar: options.calendar || 'solar',
-    year: Number(options.year || now.getFullYear()),
-    month: Number(options.month || now.getMonth() + 1),
-    day: Number(options.day || now.getDate()),
-    hour: Number(options.hour ?? now.getHours()),
-    minute: Number(options.minute ?? now.getMinutes()),
+    year: Number(options.year ?? nowParts.year),
+    month: Number(options.month ?? nowParts.month),
+    day: Number(options.day ?? nowParts.day),
+    hour: Number(options.hour ?? nowParts.hour),
+    minute: Number(options.minute ?? nowParts.minute),
     gender: options.gender || 'male',
     isLeapMonth: options.isLeapMonth === true || options.isLeapMonth === 'true',
     fixLeap: options.fixLeap !== false && options.fixLeap !== 'false',
     astroType: options.astroType || 'heaven',
   };
+  const validationError = validateZiWeiInput(normalized);
+  if (validationError) throw new RangeError(validationError);
+
   const astrolabe = buildAstrolabe(normalized);
   const horoscope = astrolabe.horoscope(astrolabe.solarDate, hourToTimeIndex(normalized.hour));
   const palaces = astrolabe.palaces.map((palace) => mapPalace(palace, horoscope));
@@ -158,13 +213,18 @@ export function calculateZiWei(options = {}) {
 
 export function paramsToZiWeiOptions(params) {
   const now = new Date();
+  const nowParts = getDatePartsInTimeZone(now, 'Asia/Shanghai');
+  const numberOrDefault = (key, fallback) => {
+    const value = params.get(key);
+    return value === null ? fallback : Number(value);
+  };
   return {
     calendar: params.get('calendar') || 'solar',
-    year: Number(params.get('year') || now.getFullYear()),
-    month: Number(params.get('month') || now.getMonth() + 1),
-    day: Number(params.get('day') || now.getDate()),
-    hour: Number(params.get('hour') ?? now.getHours()),
-    minute: Number(params.get('minute') ?? now.getMinutes()),
+    year: numberOrDefault('year', nowParts.year),
+    month: numberOrDefault('month', nowParts.month),
+    day: numberOrDefault('day', nowParts.day),
+    hour: numberOrDefault('hour', nowParts.hour),
+    minute: Number(params.get('minute') ?? nowParts.minute),
     gender: params.get('gender') || 'male',
     isLeapMonth: params.get('isLeapMonth') === 'true',
     fixLeap: params.get('fixLeap') !== 'false',

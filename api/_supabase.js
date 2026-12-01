@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { CommercialError, STARTER_CREDITS, buildAiResultFromReportRow, getBearerToken } from './_commercial.js';
+import { CommercialError, STARTER_CREDITS, resolveProcessedAiReport, getBearerToken } from './_commercial.js';
 
 let serviceClient;
 
@@ -139,11 +139,11 @@ export async function getCreditBalance(userId) {
   return (data || []).reduce((total, item) => total + Number(item.amount || 0), 0);
 }
 
-export async function getProcessedAiReportByIdempotencyKey({ userId, idempotencyKey }) {
+export async function getProcessedAiReportByIdempotencyKey({ userId, idempotencyKey, supabase }) {
   if (!userId || !idempotencyKey) return null;
 
-  const supabase = getSupabaseServiceClient();
-  const { data: ledger, error: ledgerError } = await supabase
+  const client = supabase || getSupabaseServiceClient();
+  const { data: ledger, error: ledgerError } = await client
     .from('credit_ledger')
     .select('balance_after, metadata')
     .eq('user_id', userId)
@@ -158,7 +158,7 @@ export async function getProcessedAiReportByIdempotencyKey({ userId, idempotency
   const reportId = ledger?.metadata?.report_id;
   if (!reportId) return null;
 
-  const { data: report, error: reportError } = await supabase
+  const { data: report, error: reportError } = await client
     .from('ai_reports')
     .select('id, domain, title, question, style, depth, provider, model, cost, content, chart, usage, created_at')
     .eq('id', reportId)
@@ -169,6 +169,9 @@ export async function getProcessedAiReportByIdempotencyKey({ userId, idempotency
     throw new CommercialError(500, 'processed_report_load_failed', '已生成报告读取失败');
   }
 
-  if (!report) return null;
-  return buildAiResultFromReportRow(report, { balanceAfter: ledger.balance_after });
+  const processed = resolveProcessedAiReport({ ledger, report });
+  if (processed.kind === 'deleted') {
+    throw new CommercialError(410, 'report_deleted', '这份报告已删除，相同请求不能重新生成。如需生成新报告，请修改问题或排盘后重新提交；新报告会按正常规则收费。');
+  }
+  return processed.kind === 'replay' ? processed.result : null;
 }

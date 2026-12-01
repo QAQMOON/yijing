@@ -1,7 +1,8 @@
 ﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Seo from '../../components/Seo.jsx';
-import { toDateTimeInputValue } from '../../utils/dateTime.js';
+import { getDatePartsInTimeZone, toDateTimeInputValue } from '../../utils/dateTime.js';
+import { getLunarLeapMonth, getLunarMonthDays } from '../../utils/baziCalc.js';
 import styles from './InputBirthData.module.css';
 
 const pad = (value) => String(value).padStart(2, '0');
@@ -16,22 +17,26 @@ const PLACE_OPTIONS = [
 export default function InputBirthData() {
   const navigate = useNavigate();
   const now = new Date();
+  const nowParts = getDatePartsInTimeZone(now, 'Asia/Shanghai');
   const [gender, setGender] = useState('male');
   const [calendar, setCalendar] = useState('solar');
   const [dateTime, setDateTime] = useState(toDateTimeInputValue(now));
   const [birthplace, setBirthplace] = useState('');
   const [lunar, setLunar] = useState({
-    year: now.getFullYear(),
-    month: now.getMonth() + 1,
-    day: now.getDate(),
-    hour: now.getHours(),
-    minute: now.getMinutes(),
+    year: nowParts.year,
+    month: nowParts.month,
+    day: nowParts.day,
+    isLeapMonth: false,
+    hour: nowParts.hour,
+    minute: nowParts.minute,
   });
 
   const buildCommonParams = () => ({
     gender,
     ...(birthplace ? { birthplace } : {}),
   });
+  const lunarHasLeapMonth = calendar === 'lunar' && getLunarLeapMonth(lunar.year) === lunar.month;
+  const lunarDayCount = calendar === 'lunar' ? getLunarMonthDays(lunar.year, lunar.month, lunar.isLeapMonth) : 30;
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -41,6 +46,7 @@ export default function InputBirthData() {
         ...buildCommonParams(),
         ly: lunar.year,
         lm: lunar.month,
+        leap: String(lunar.isLeapMonth),
         ld: lunar.day,
         lh: lunar.hour,
         lmin: lunar.minute,
@@ -71,7 +77,14 @@ export default function InputBirthData() {
   };
 
   const updateLunar = (key, value) => {
-    setLunar((prev) => ({ ...prev, [key]: Number(value) }));
+    setLunar((prev) => {
+      const next = { ...prev, [key]: Number(value) };
+      const leapMonth = getLunarLeapMonth(next.year);
+      if (next.isLeapMonth && leapMonth !== next.month) next.isLeapMonth = false;
+      const maxDay = getLunarMonthDays(next.year, next.month, next.isLeapMonth);
+      next.day = Math.min(next.day, maxDay || 1);
+      return next;
+    });
   };
 
   return (
@@ -104,7 +117,7 @@ export default function InputBirthData() {
 
         {calendar === 'solar' ? (
           <div className={styles.row}>
-            <label className={styles.label}>出生时间</label>
+            <label className={styles.label}>出生时间（北京时间 UTC+8）</label>
             <input
               type="datetime-local"
               className={styles.input}
@@ -124,9 +137,18 @@ export default function InputBirthData() {
               <span>月</span>
               <input type="number" min="1" max="12" value={lunar.month} onChange={e => updateLunar('month', e.target.value)} />
             </label>
+            <label className={!lunarHasLeapMonth ? styles.disabled : ''}>
+              <span>闰月</span>
+              <input
+                type="checkbox"
+                checked={lunar.isLeapMonth && lunarHasLeapMonth}
+                disabled={!lunarHasLeapMonth}
+                onChange={e => setLunar(prev => ({ ...prev, isLeapMonth: e.target.checked, day: Math.min(prev.day, getLunarMonthDays(prev.year, prev.month, e.target.checked)) }))}
+              />
+            </label>
             <label>
               <span>日</span>
-              <input type="number" min="1" max="30" value={lunar.day} onChange={e => updateLunar('day', e.target.value)} />
+              <input type="number" min="1" max={lunarDayCount} value={lunar.day} onChange={e => updateLunar('day', e.target.value)} />
             </label>
             <label>
               <span>时</span>
@@ -160,7 +182,7 @@ export default function InputBirthData() {
         </div>
       </form>
 
-      <p className={styles.note}>年份范围：1900 - 2100。出生地用于真太阳时校正，省级地区按代表城市经度近似校准。</p>
+      <p className={styles.note}>年份范围：1900–2100。时间输入按北京时间（UTC+8）解释；出生地用于经度与均时差校正，省级地区按代表城市经度近似。历史夏令时出生、海外当地时间请先换算为北京时间。</p>
     </div>
   );
 }

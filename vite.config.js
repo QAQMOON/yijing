@@ -1,13 +1,9 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import liuyaoReadingHandler from './api/liuyao-reading.js'
 import deepseekReadingHandler from './api/deepseek-reading.js'
 import accountHandler from './api/account.js'
 import reportsHandler from './api/reports.js'
-
-const API_PROXY_TARGET = process.env.VITE_API_PROXY_TARGET
-  || process.env.VITE_APP_BASE_URL
-  || 'https://yijing-pi.vercel.app'
 
 function sendJson(res, status, payload) {
   res.statusCode = status
@@ -34,11 +30,11 @@ function proxyHeaders(req) {
   })
 }
 
-async function proxyToProduction(req, res, pathname) {
+async function proxyToUpstream(req, res, pathname, target) {
   const body = ['GET', 'HEAD'].includes(req.method || '')
     ? undefined
     : await readRequestBody(req)
-  const response = await fetch(new URL(pathname, API_PROXY_TARGET), {
+  const response = await fetch(new URL(pathname, target), {
     method: req.method,
     headers: proxyHeaders(req),
     body,
@@ -53,10 +49,25 @@ async function proxyToProduction(req, res, pathname) {
   res.end(Buffer.from(await response.arrayBuffer()))
 }
 
-function localApiPlugin() {
+export function localApiPlugin({ proxyTarget = '', deepseekApiKey = process.env.DEEPSEEK_API_KEY } = {}) {
+  const configuredTarget = String(proxyTarget || '').trim()
+  let upstream = ''
+
+  if (configuredTarget) {
+    const targetUrl = new URL(configuredTarget)
+    if (!['http:', 'https:'].includes(targetUrl.protocol) || targetUrl.username || targetUrl.href.includes('@')) {
+      throw new Error('YIJIE_DEV_API_PROXY_TARGET must be an http(s) origin without credentials')
+    }
+    upstream = targetUrl.origin
+  }
+
   return {
     name: 'local-api',
     configureServer(server) {
+      if (upstream) {
+        console.warn(`[local-api] Explicit upstream proxy enabled for /api/metaphysics and /api/deepseek-reading -> ${upstream}`)
+      }
+
       server.middlewares.use(async (req, res, next) => {
         const pathname = new URL(req.url || '/', 'http://localhost').pathname
         if (!['/api/liuyao-reading', '/api/deepseek-reading', '/api/metaphysics', '/api/account', '/api/reports'].includes(pathname)) {
@@ -71,7 +82,16 @@ function localApiPlugin() {
           }
 
           if (pathname === '/api/metaphysics') {
-            await proxyToProduction(req, res, pathname)
+            if (!upstream) {
+              sendJson(res, 503, {
+                error: {
+                  code: 'local_api_unavailable',
+                  message: '本地未启用出生地校时上游服务。需要联网校时时，请显式设置 YIJIE_DEV_API_PROXY_TARGET。',
+                },
+              })
+              return
+            }
+            await proxyToUpstream(req, res, pathname, upstream)
             return
           }
 
@@ -85,18 +105,28 @@ function localApiPlugin() {
             return
           }
 
-          if (process.env.DEEPSEEK_API_KEY) {
+          if (deepseekApiKey) {
             await deepseekReadingHandler(req, res)
             return
           }
 
-          await proxyToProduction(req, res, pathname)
+          if (!upstream) {
+            sendJson(res, 503, {
+              error: {
+                code: 'local_api_unavailable',
+                message: '本地未配置 DeepSeek API Key，AI 请求未发送。请配置服务端密钥，或显式设置 YIJIE_DEV_API_PROXY_TARGET。',
+              },
+            })
+            return
+          }
+
+          await proxyToUpstream(req, res, pathname, upstream)
         } catch (error) {
           console.error('[local-api]', error)
           sendJson(res, 502, {
             error: {
               code: 'local_api_error',
-              message: '本地 API 代理失败，请检查网络或 Vercel 线上接口。',
+              message: '本地 API 或显式配置的上游请求失败，请检查本地服务和网络。',
             },
           })
         }
@@ -106,6 +136,12 @@ function localApiPlugin() {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), localApiPlugin()],
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  return {
+    plugins: [react(), localApiPlugin({
+      proxyTarget: env.YIJIE_DEV_API_PROXY_TARGET,
+      deepseekApiKey: env.DEEPSEEK_API_KEY,
+    })],
+  }
 })

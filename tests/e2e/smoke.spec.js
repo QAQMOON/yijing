@@ -84,44 +84,14 @@ test('account page uses Supabase email sign in', async ({ page }) => {
   await expect(page.getByText('验证码邮件已发送，请在邮箱中完成登录。')).toBeVisible();
 });
 
-test('bazi result loads true solar time calibration', async ({ page }) => {
-  let requestBody;
-  await page.route('**/api/metaphysics', async (route) => {
-    const request = route.request();
-    requestBody = request.postDataJSON();
-    expect(request.method()).toBe('POST');
-    await route.fulfill({
-      contentType: 'application/json',
-      body: JSON.stringify({
-        provider: 'metaphysics-steward',
-        mode: 'bazi',
-        config: {
-          inputTime: '1990-05-08 12:00',
-          trueSolarTime: '1990-05-08 11:49',
-          birthplace: { name: '北京', longitude: 116.4, source: 'city' },
-          sex: '男',
-          lunarDate: '一九九〇年四月十四',
-        },
-        bazi: {
-          yun: {
-            start_desc: '9年7个月0天起运',
-            start_time: '1999-12-08 11:49:10',
-            da_yun: [
-              { index: 1, pillar: '壬午', start_age: 10 },
-              { index: 2, pillar: '癸未', start_age: 20 },
-            ],
-          },
-        },
-      }),
-    });
-  });
-
+test('bazi result applies true solar time and precise luck to the main chart', async ({ page }) => {
   await page.goto('/bazi/result?dt=1990-05-08T12%3A00&calendar=solar&gender=male&birthplace=%E5%8C%97%E4%BA%AC&mode=custom');
-  await expect(page.getByText('真太阳时与起运校准')).toBeVisible();
-  await expect(page.getByText('1990-05-08 11:49')).toBeVisible();
-  await expect(page.getByText('9年7个月0天起运')).toBeVisible();
-  expect(requestBody.birthplace).toBe('北京');
-  expect(requestBody.mode).toBe('bazi');
+  await expect(page.getByText('真太阳时与起运规则')).toBeVisible();
+  await expect(page.getByText('北京时间 UTC+8 · 真太阳时 1990年5月8日 11:49')).toBeVisible();
+  await expect(page.getByText('北京时间 1990年5月8日 12:00')).toBeVisible();
+  await expect(page.getByText(/起运时间 1999年/)).toBeVisible();
+  await expect(page.getByText(/子初换日流派可能不同/)).toBeVisible();
+  await expect(page.getByText('戊午').first()).toBeVisible();
 });
 
 test('bazi birthplace selector starts empty and can switch options', async ({ page }) => {
@@ -137,6 +107,22 @@ test('bazi birthplace selector starts empty and can switch options', async ({ pa
 
   await birthplace.selectOption('湖南');
   await expect(birthplace).toHaveValue('湖南');
+});
+
+test('ziwei validates lunar month length and rejects invalid chart URLs', async ({ page }) => {
+  await page.goto('/ziwei/chart?calendar=lunar&year=2026&month=4&day=30&hour=3&minute=5&gender=male');
+  await expect(page.getByRole('heading', { name: '无法生成紫微命盘' })).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText('该农历月份只有 29 天');
+
+  await page.goto('/ziwei');
+  await page.getByLabel('农历生日').check();
+
+  const year = page.getByRole('combobox', { name: '年' });
+  const month = page.getByRole('combobox', { name: '月' });
+  const day = page.getByRole('combobox', { name: '日' });
+  await year.selectOption('2026');
+  await month.selectOption('4');
+  await expect(day.locator('option')).toHaveCount(29);
 });
 
 test('AI reading flow is saved with mocked DeepSeek response', async ({ page }) => {
@@ -170,31 +156,6 @@ test('AI reading flow is saved with mocked DeepSeek response', async ({ page }) 
 test('bazi AI reading flow is saved with mocked DeepSeek response', async ({ page }) => {
   await setupSignedInCommercialMocks(page, {
     aiText: '【结论】这是八字本地 mock AI 解读。\n\n【依据】依据传入的四柱、十神和大运上下文。',
-  });
-
-  await page.route('**/api/metaphysics', async (route) => {
-    await route.fulfill({
-      contentType: 'application/json',
-      body: JSON.stringify({
-        config: {
-          inputTime: '1990-05-08 12:00',
-          trueSolarTime: '1990-05-08 11:49',
-          birthplace: { name: '北京', longitude: 116.4, source: 'city' },
-          sex: '男',
-          lunarDate: '一九九〇年四月十四',
-        },
-        bazi: {
-          yun: {
-            start_desc: '9年7个月0天起运',
-            start_time: '1999-12-08 11:49:10',
-            da_yun: [
-              { index: 1, pillar: '壬午', start_age: 10 },
-              { index: 2, pillar: '癸未', start_age: 20 },
-            ],
-          },
-        },
-      }),
-    });
   });
 
   await page.goto('/bazi/result?dt=1990-05-08T12%3A00&calendar=solar&gender=male&birthplace=%E5%8C%97%E4%BA%AC&mode=custom');
@@ -266,6 +227,7 @@ test('signed-in reports page shows balance and deletes own report', async ({ pag
   await page.goto('/reports');
   await expect(page.getByRole('link', { name: '8积分' })).toBeVisible();
   await expect(page.getByText('删除测试')).toBeVisible();
+  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: '删除报告' }).click();
   await expect(page.getByText('还没有 AI 报告。')).toBeVisible();
 });

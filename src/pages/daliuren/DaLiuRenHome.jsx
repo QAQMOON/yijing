@@ -1,12 +1,12 @@
 ﻿import { useState } from 'react';
 import Seo from '../../components/Seo.jsx';
 import { useNavigate } from 'react-router-dom';
-import { toDateTimeInputValue } from '../../utils/dateTime.js';
+import { toChinaDateTimeInputValue } from '../../utils/dateTime.js';
 import styles from './DaLiuRenHome.module.css';
 
 export default function DaLiuRenHome() {
   const navigate = useNavigate();
-  const [dateTime, setDateTime] = useState(toDateTimeInputValue(new Date()));
+  const [dateTime, setDateTime] = useState(toChinaDateTimeInputValue(new Date()));
 
   const submitCustom = (event) => {
     event.preventDefault();
@@ -14,7 +14,7 @@ export default function DaLiuRenHome() {
   };
 
   const useCurrentTime = () => {
-    navigate(`/daliuren/display?dt=${encodeURIComponent(toDateTimeInputValue(new Date()))}&mode=now`);
+    navigate(`/daliuren/display?dt=${encodeURIComponent(toChinaDateTimeInputValue(new Date()))}&mode=now`);
   };
 
   return (
@@ -31,6 +31,7 @@ export default function DaLiuRenHome() {
         大六壬，古传三式之首。以占时为正时，月将加时布天盘，起四课，发三传。
         天地人三盘叠合，十二天将各司其位，信息量最为丰富，细腻解析事物发展脉络。
       </p>
+      <p className={styles.desc}>时间输入按北京时间（UTC+8）解释。</p>
       <form className={styles.panel} onSubmit={submitCustom}>
         <button type="button" className={styles.btn} onClick={useCurrentTime}>当前时间起课</button>
         <label className={styles.timeRow}>

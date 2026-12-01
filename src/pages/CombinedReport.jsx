@@ -4,7 +4,8 @@ import Seo from '../components/Seo.jsx';
 import { CREDIT_COSTS } from '../data/creditPlans.js';
 import { useAccount } from '../hooks/useAccount.js';
 import { buildCombinedReportChart } from '../utils/combinedReport.js';
-import { parseLocalDateTime, toDateTimeInputValue } from '../utils/dateTime.js';
+import { resolveBirthplaceLongitude } from '../utils/baziCalc.js';
+import { parseChinaWallDateTime, toChinaDateTimeInputValue } from '../utils/dateTime.js';
 import { apiErrorMessage, authHeaders } from '../utils/apiAuth.js';
 import styles from './CombinedReport.module.css';
 
@@ -18,7 +19,7 @@ const SCOPE_OPTIONS = [
 ];
 
 function isValidDateTime(value) {
-  return Boolean(value) && !Number.isNaN(new Date(value).getTime());
+  return Boolean(value) && !Number.isNaN(parseChinaWallDateTime(value).getTime());
 }
 
 function paragraphKey(text, index) {
@@ -27,10 +28,10 @@ function paragraphKey(text, index) {
 
 function buildChart({ birthDateTime, gender, birthplace, castDateTime, question, scope }) {
   return buildCombinedReportChart({
-    birthDate: parseLocalDateTime(birthDateTime),
+    birthDate: parseChinaWallDateTime(birthDateTime),
     gender,
     birthplace,
-    castDate: parseLocalDateTime(castDateTime),
+    castDate: parseChinaWallDateTime(castDateTime),
     question,
     scope,
   });
@@ -70,7 +71,7 @@ function Snapshot({ chart }) {
 }
 
 export default function CombinedReport() {
-  const nowValue = useMemo(() => toDateTimeInputValue(new Date()), []);
+  const nowValue = useMemo(() => toChinaDateTimeInputValue(new Date()), []);
   const { account, refreshAccount, session } = useAccount();
   const [birthDateTime, setBirthDateTime] = useState('1990-05-08T12:00');
   const [gender, setGender] = useState('male');
@@ -85,10 +86,15 @@ export default function CombinedReport() {
   const [result, setResult] = useState('');
   const [submittedChart, setSubmittedChart] = useState(null);
   const cost = CREDIT_COSTS.aiReading;
+  const birthplaceInfo = resolveBirthplaceLongitude(birthplace);
 
   const previewChart = useMemo(() => {
     if (!isValidDateTime(birthDateTime) || !isValidDateTime(castDateTime)) return null;
-    return buildChart({ birthDateTime, gender, birthplace, castDateTime, question, scope });
+    try {
+      return buildChart({ birthDateTime, gender, birthplace, castDateTime, question, scope });
+    } catch {
+      return null;
+    }
   }, [birthDateTime, castDateTime, gender, birthplace, question, scope]);
 
   const submit = async (event) => {
@@ -107,7 +113,7 @@ export default function CombinedReport() {
     }
 
     if (!previewChart) {
-      setError('请检查出生时间与起卦时间。');
+      setError('请检查出生时间、起卦时间和出生地；出生地请填写已支持的省市名，或直接填写经度（-180 至 180）。');
       return;
     }
 
@@ -171,6 +177,7 @@ export default function CombinedReport() {
                 onChange={(event) => setBirthDateTime(event.target.value)}
                 required
               />
+              <small>北京时间 UTC+8，结果将按出生地经度估算真太阳时</small>
             </label>
 
             <label>
@@ -182,12 +189,14 @@ export default function CombinedReport() {
             </label>
 
             <label>
-              <span>出生地</span>
+              <span>出生地（用于真太阳时）</span>
               <input
                 value={birthplace}
                 maxLength={40}
                 onChange={(event) => setBirthplace(event.target.value)}
               />
+              <small>支持常见省市名（如“广东深圳”），也可输入经度（-180 至 180）。省级名称使用代表经度。</small>
+              {!birthplaceInfo.supported && <small role="alert">未识别该地点；请填写已支持的省市名或经度，避免按默认经度排盘。</small>}
             </label>
 
             <label>

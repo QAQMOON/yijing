@@ -20,7 +20,14 @@ assert.ok(chart.bazi.pillars.month.full);
 assert.ok(chart.bazi.pillars.day.full);
 assert.ok(chart.bazi.pillars.hour.full);
 assert.equal(chart.bazi.input.gender, '男');
+assert.equal(chart.bazi.input.longitude, 116.4);
+assert.equal(chart.bazi.input.birthplaceSource, 'city');
 assert.equal(chart.bazi.luck.daYun.length, 8);
+
+assert.throws(() => buildCombinedReportChart({
+  birthDate: new Date(1990, 4, 8, 12, 0),
+  birthplace: '火星基地',
+}), /未识别出生地/);
 
 assert.ok(chart.liuyao.baseHex.name);
 assert.ok(chart.liuyao.changedHex.name);

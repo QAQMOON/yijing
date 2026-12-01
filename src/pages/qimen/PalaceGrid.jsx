@@ -4,16 +4,6 @@ import { calculateQiMen } from '../../utils/qimenCalc.js';
 import { dateFromSearchParams, formatDateTimeCN } from '../../utils/dateTime.js';
 import styles from './PalaceGrid.module.css';
 
-const METHOD_LABELS = {
-  rotating: '转盘奇门',
-  flying: '飞盘奇门',
-};
-
-const JU_METHOD_LABELS = {
-  chaibu: '拆补无闰法',
-  zhirun: '超接置闰法',
-};
-
 function MetaRow({ label, children }) {
   return (
     <div className={styles.metaRow}>
@@ -26,12 +16,15 @@ function MetaRow({ label, children }) {
 export default function PalaceGrid() {
   const [params] = useSearchParams();
   const date = dateFromSearchParams(params);
-  const plate = params.get('plate') || 'rotating';
-  const juMethod = params.get('juMethod') || 'chaibu';
-  const chart = calculateQiMen(date, {
-    method: METHOD_LABELS[plate] || '转盘奇门',
-    juMethod: JU_METHOD_LABELS[juMethod] || '拆补无闰法',
-  });
+  if (Number.isNaN(date.getTime())) {
+    return (
+      <div className={styles.page}>
+        <Link to="/qimen" className={styles.back}>← 奇门遁甲</Link>
+        <p role="alert">起局日期或时间无效，请检查输入后重试。</p>
+      </div>
+    );
+  }
+  const chart = calculateQiMen(date);
 
   return (
     <div className={styles.page}>
@@ -47,12 +40,12 @@ export default function PalaceGrid() {
       <div className={styles.divider} />
 
       <section className={styles.metaPanel} aria-label="奇门排盘信息">
-        <MetaRow label="方式">
+        <MetaRow label="算法">
           <strong>{chart.method}</strong>
-          <strong>{chart.juMethod}</strong>
+          <span>按公历时间起局，局数与转盘布盘采用当前简化规则。</span>
         </MetaRow>
         <MetaRow label="时间">
-          <strong>{formatDateTimeCN(date)}</strong>
+          <strong>{formatDateTimeCN(date)}（北京时间 UTC+8）</strong>
         </MetaRow>
         <MetaRow label="农历">
           <strong>{chart.lunarText}</strong>

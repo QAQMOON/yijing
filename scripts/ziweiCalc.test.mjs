@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { calculateZiWei } from '../src/utils/ziweiCalc.js';
+import { calculateZiWei, getLunarLeapMonth, getLunarMonthDays, validateZiWeiInput } from '../src/utils/ziweiCalc.js';
 
 const chart = calculateZiWei({
   calendar: 'solar',
@@ -31,5 +31,25 @@ const propertyPalace = chart.palaces.find((palace) => palace.name === '田宅');
 assert.ok(propertyPalace);
 assert.equal(propertyPalace.stemBranch, '甲午');
 assert.deepEqual(propertyPalace.minorStars.map((star) => star.name), ['文曲', '擎羊']);
+
+assert.equal(getLunarMonthDays(2026, 4), 29);
+assert.equal(validateZiWeiInput({ calendar: 'lunar', year: 2026, month: 4, day: 30, hour: 3 }), '该农历月份只有 29 天，请选择有效的日期。');
+assert.throws(
+  () => calculateZiWei({ calendar: 'lunar', year: 2026, month: 4, day: 30, hour: 3 }),
+  /该农历月份只有 29 天/,
+);
+
+assert.equal(getLunarLeapMonth(2023), 2);
+assert.equal(getLunarMonthDays(2023, 2), 30);
+assert.equal(getLunarMonthDays(2023, 2, true), 29);
+assert.equal(
+  calculateZiWei({ calendar: 'lunar', year: 2023, month: 2, day: 1, hour: 12, isLeapMonth: true }).solarDate,
+  '2023-3-22',
+);
+assert.equal(validateZiWeiInput({ calendar: 'lunar', year: 2023, month: 2, day: 29, isLeapMonth: true, hour: 3 }), '');
+assert.match(validateZiWeiInput({ calendar: 'lunar', year: 2023, month: 3, day: 1, isLeapMonth: true, hour: 3 }), /闰月选项/);
+assert.match(validateZiWeiInput({ calendar: 'solar', year: 2024, month: 2, day: 30, hour: 3 }), /公历月份/);
+assert.match(validateZiWeiInput({ calendar: 'solar', year: 2024, month: 0, day: 10, hour: 3 }), /有效的月份/);
+assert.throws(() => calculateZiWei({ calendar: 'solar', year: 2024, month: 0, day: 10, hour: 3 }), /有效的月份/);
 
 console.log('ziweiCalc unit tests passed');

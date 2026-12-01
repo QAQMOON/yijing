@@ -109,6 +109,16 @@ export function buildAiResultFromReportRow(row, extra = {}) {
   };
 }
 
+export function resolveProcessedAiReport({ ledger, report }) {
+  const reportId = ledger?.metadata?.report_id;
+  if (!reportId) return { kind: 'new' };
+  if (!report) return { kind: 'deleted', reportId };
+  return {
+    kind: 'replay',
+    result: buildAiResultFromReportRow(report, { balanceAfter: ledger.balance_after }),
+  };
+}
+
 export function mapReportRow(row) {
   return {
     id: row.id,

@@ -1,4 +1,5 @@
 import { HEXAGRAMS } from '../data/hexagrams.js';
+import { getDatePartsInTimeZone } from './dateTime.js';
 
 const LINE_LABELS = { 6:'老阴', 7:'少阳', 8:'少阴', 9:'老阳' };
 
@@ -21,12 +22,13 @@ function seededRandom(seed) {
 }
 
 function seedFromDate(date) {
+  const { year, month, day, hour, minute } = getDatePartsInTimeZone(date, 'Asia/Shanghai');
   return (
-    date.getFullYear() * 100000000 +
-    (date.getMonth() + 1) * 1000000 +
-    date.getDate() * 10000 +
-    date.getHours() * 100 +
-    date.getMinutes()
+    year * 100000000 +
+    month * 1000000 +
+    day * 10000 +
+    hour * 100 +
+    minute
   );
 }
 

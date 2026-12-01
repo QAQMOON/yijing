@@ -4,7 +4,7 @@ import Seo from '../../components/Seo.jsx';
 import HexagramDisplay from '../../components/HexagramDisplay.jsx';
 import { performReading, performTimeReading, linesToHexagramId } from '../../utils/coinCast.js';
 import { HEXAGRAMS } from '../../data/hexagrams.js';
-import { formatDateTimeCN, toDateTimeInputValue } from '../../utils/dateTime.js';
+import { formatDateTimeCN, toChinaDateTimeInputValue } from '../../utils/dateTime.js';
 import { getHexagramFullName } from '../../utils/liuyaoMeta.js';
 import styles from './CoinCast.module.css';
 
@@ -93,7 +93,7 @@ export default function CoinCast() {
     const params = new URLSearchParams({
       lines: lines.join(''),
       values: details.map((item) => item.value).join(','),
-      dt: toDateTimeInputValue(castDate || new Date()),
+      dt: toChinaDateTimeInputValue(castDate || new Date()),
       source: mode,
     });
     appendReadingMeta(params, searchParams);

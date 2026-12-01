@@ -1,6 +1,6 @@
 import { HEXAGRAMS } from '../data/hexagrams.js';
 import { ZHOUYI_TEXT } from '../data/zhouyiText.js';
-import { calculateBaZiFromDate } from './baziCalc.js';
+import { calculateBaZiFromDate, resolveBirthplaceLongitude } from './baziCalc.js';
 import { performTimeReading } from './coinCast.js';
 import { formatDateTimeCN } from './dateTime.js';
 import {
@@ -59,15 +59,21 @@ function findHexagramByLines(lines, fallback = HEXAGRAMS[0]) {
 }
 
 function buildBaZiPart({ birthDate, gender, birthplace }) {
-  const baZi = calculateBaZiFromDate(birthDate, { gender });
+  const place = resolveBirthplaceLongitude(birthplace);
+  if (!place.supported) throw new RangeError('未识别出生地，请填写支持的省市名或经度（-180 至 180）。');
+  const baZi = calculateBaZiFromDate(birthDate, { gender, longitude: place.longitude });
 
   return {
     input: {
       calendar: 'solar',
       birthTime: baZi.solarText,
       lunarTime: baZi.lunarText,
+      trueSolarTime: baZi.trueSolarText,
+      timeZone: baZi.timeZone,
       gender: baZi.genderText,
-      birthplace: birthplace || '',
+      birthplace: place.label,
+      birthplaceSource: place.source,
+      longitude: place.longitude,
     },
     dayMaster: baZi.dayMaster,
     pillars: {
@@ -158,6 +164,8 @@ export function buildCombinedReportChart({
   question = '',
   scope = '综合',
 }) {
+  if (!(birthDate instanceof Date) || Number.isNaN(birthDate.getTime())) throw new RangeError('出生时间无效，请检查日期和时间。');
+  if (!(castDate instanceof Date) || Number.isNaN(castDate.getTime())) throw new RangeError('起卦时间无效，请检查日期和时间。');
   const cleanQuestion = String(question || '').trim();
   const cleanScope = String(scope || '').trim() || '综合';
 

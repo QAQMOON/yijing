@@ -1,22 +1,82 @@
 const pad = (value) => String(value).padStart(2, '0');
+const SHANGHAI_TIME_ZONE = 'Asia/Shanghai';
+
+export function getDatePartsInTimeZone(date, timeZone = SHANGHAI_TIME_ZONE) {
+  if (timeZone === SHANGHAI_TIME_ZONE) return getChinaStandardTimeParts(date);
+  const values = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date).reduce((parts, item) => {
+    if (item.type !== 'literal') parts[item.type] = Number(item.value);
+    return parts;
+  }, {});
+
+  return {
+    year: values.year,
+    month: values.month,
+    day: values.day,
+    hour: values.hour,
+    minute: values.minute,
+    second: values.second,
+  };
+}
+
+export function getChinaStandardTimeParts(date) {
+  const shifted = new Date(date.getTime() + 8 * 60 * 60_000);
+  return {
+    year: shifted.getUTCFullYear(),
+    month: shifted.getUTCMonth() + 1,
+    day: shifted.getUTCDate(),
+    hour: shifted.getUTCHours(),
+    minute: shifted.getUTCMinutes(),
+    second: shifted.getUTCSeconds(),
+  };
+}
+
+export function toChinaDateTimeInputValue(date = new Date()) {
+  const parts = getDatePartsInTimeZone(date, SHANGHAI_TIME_ZONE);
+  return `${parts.year}-${pad(parts.month)}-${pad(parts.day)}T${pad(parts.hour)}:${pad(parts.minute)}`;
+}
+
+export function parseChinaWallDateTime(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value || '');
+  if (!match) return new Date(Number.NaN);
+  const [, yearText, monthText, dayText, hourText, minuteText] = match;
+  const [year, month, day, hour, minute] = [yearText, monthText, dayText, hourText, minuteText].map(Number);
+  const check = new Date(Date.UTC(year, month - 1, day, hour, minute));
+  if (
+    year < 1900 || year > 2100
+    || check.getUTCFullYear() !== year
+    || check.getUTCMonth() !== month - 1
+    || check.getUTCDate() !== day
+    || hour > 23
+    || minute > 59
+  ) return new Date(Number.NaN);
+  return new Date(Date.UTC(year, month - 1, day, hour, minute) - 8 * 60 * 60_000);
+}
+
+export function isValidChinaWallDateTime(value) {
+  return !Number.isNaN(parseChinaWallDateTime(value).getTime());
+}
 
 export function toDateTimeInputValue(date = new Date()) {
-  return [
-    date.getFullYear(),
-    pad(date.getMonth() + 1),
-    pad(date.getDate()),
-  ].join('-') + `T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return toChinaDateTimeInputValue(date);
 }
 
 export function parseLocalDateTime(value) {
   if (!value) return new Date();
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? new Date() : date;
+  return parseChinaWallDateTime(value);
 }
 
 export function dateFromSearchParams(params) {
   const dateTime = params.get('dt');
-  if (dateTime) return parseLocalDateTime(dateTime);
+  if (dateTime) return parseChinaWallDateTime(dateTime);
 
   const year = Number(params.get('y'));
   const month = Number(params.get('m'));
@@ -25,9 +85,18 @@ export function dateFromSearchParams(params) {
   const minute = Number(params.get('min') || 0);
 
   if (!year || !month || !day || Number.isNaN(hour)) return new Date();
-  return new Date(year, month - 1, day, hour, minute);
+  const value = `${String(year).padStart(4, '0')}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}`;
+  const parsed = parseChinaWallDateTime(value);
+  return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
 }
 
 export function formatDateTimeCN(date) {
-  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  const parts = getDatePartsInTimeZone(date, SHANGHAI_TIME_ZONE);
+  return `${parts.year}年${parts.month}月${parts.day}日 ${pad(parts.hour)}:${pad(parts.minute)}`;
+}
+
+export function formatChinaWallDateTime(date) {
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) return '';
+  const parts = getDatePartsInTimeZone(date, SHANGHAI_TIME_ZONE);
+  return `${parts.year}-${pad(parts.month)}-${pad(parts.day)}T${pad(parts.hour)}:${pad(parts.minute)}`;
 }

@@ -11,6 +11,7 @@ import {
   getBearerToken,
   mapReportRow,
   normalizeReportDomainFilter,
+  resolveProcessedAiReport,
 } from '../api/_commercial.js';
 
 assert.equal(getBearerToken({ authorization: 'Bearer token_123' }), 'token_123');
@@ -117,6 +118,27 @@ const otherUserId = '00000000-0000-0000-0000-000000000002';
 const idempotencyKey = buildReportIdempotencyKey({ userId, cacheKey: cacheKeyA });
 assert.equal(idempotencyKey, buildReportIdempotencyKey({ userId, cacheKey: cacheKeyB }));
 assert.notEqual(idempotencyKey, buildReportIdempotencyKey({ userId: otherUserId, cacheKey: cacheKeyA }));
+
+const processLedgerRecord = {
+  metadata: { report_id: 'deleted-report' },
+  balance_after: 6,
+};
+assert.deepEqual(resolveProcessedAiReport({ ledger: processLedgerRecord, report: null }), {
+  kind: 'deleted',
+  reportId: 'deleted-report',
+});
+assert.equal(resolveProcessedAiReport({ ledger: null, report: null }).kind, 'new');
+const replayResult = resolveProcessedAiReport({
+  ledger: processLedgerRecord,
+  report: {
+    id: 'deleted-report', domain: 'bazi', title: '八字报告', cost: 2,
+    content: '已保存的报告', provider: 'deepseek', model: 'deepseek-chat',
+  },
+});
+assert.equal(replayResult.kind, 'replay');
+assert.equal(replayResult.result.reportId, 'deleted-report');
+assert.equal(replayResult.result.text, '已保存的报告');
+assert.equal(replayResult.result.balanceAfter, 6);
 
 function createFakeProcessor(initialBalance) {
   const state = {

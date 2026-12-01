@@ -3,6 +3,8 @@ import Seo from '../../components/Seo.jsx';
 import { Link, useNavigate } from 'react-router-dom';
 import { Lunar } from 'lunar-javascript';
 import { performReading, performTimeReading, linesToHexagramId } from '../../utils/coinCast.js';
+import { dateFromChinaWallTime, getLunarLeapMonth, getLunarMonthDays } from '../../utils/baziCalc.js';
+import { formatChinaWallDateTime, getDatePartsInTimeZone } from '../../utils/dateTime.js';
 import styles from './LiuYaoHome.module.css';
 
 const SCOPE_OPTIONS = [
@@ -34,13 +36,14 @@ const CALENDAR_OPTIONS = [
 
 function currentParts() {
   const now = new Date();
+  const parts = getDatePartsInTimeZone(now, 'Asia/Shanghai');
   return {
-    birthYear: now.getFullYear(),
-    year: now.getFullYear(),
-    month: now.getMonth() + 1,
-    day: now.getDate(),
-    hour: now.getHours(),
-    minute: now.getMinutes(),
+    birthYear: parts.year,
+    year: parts.year,
+    month: parts.month,
+    day: parts.day,
+    hour: parts.hour,
+    minute: parts.minute,
   };
 }
 
@@ -72,18 +75,11 @@ function dateFromForm(form) {
   const minute = Number(form.minute);
 
   if (form.calendar === 'lunar') {
-    const solar = Lunar.fromYmdHms(year, month, day, hour, minute, 0).getSolar();
-    return new Date(
-      solar.getYear(),
-      solar.getMonth() - 1,
-      solar.getDay(),
-      solar.getHour(),
-      solar.getMinute(),
-      solar.getSecond(),
-    );
+    const solar = Lunar.fromYmdHms(year, form.isLeapMonth ? -month : month, day, hour, minute, 0).getSolar();
+    return dateFromChinaWallTime(solar.getYear(), solar.getMonth(), solar.getDay(), solar.getHour(), solar.getMinute(), solar.getSecond());
   }
 
-  return new Date(year, month - 1, day, hour, minute);
+  return dateFromChinaWallTime(year, month, day, hour, minute);
 }
 
 function buildReadingParams(reading, date, source, extra) {
@@ -91,11 +87,7 @@ function buildReadingParams(reading, date, source, extra) {
   const params = new URLSearchParams({
     lines: reading.lines.join(''),
     values: reading.details.map((item) => item.value).join(','),
-    dt: [
-      date.getFullYear(),
-      String(date.getMonth() + 1).padStart(2, '0'),
-      String(date.getDate()).padStart(2, '0'),
-    ].join('-') + `T${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`,
+    dt: formatChinaWallDateTime(date),
     source,
   });
 
@@ -117,14 +109,30 @@ export default function LiuYaoHome() {
     day: defaults.day,
     hour: defaults.hour,
     minute: defaults.minute,
+    isLeapMonth: false,
     method: 'time',
     calendar: 'solar',
   });
   const [notice, setNotice] = useState('');
+  const dayCount = form.calendar === 'lunar'
+    ? getLunarMonthDays(form.year, form.month, form.isLeapMonth)
+    : new Date(Number(form.year), Number(form.month), 0).getDate();
 
   const update = (field, value) => {
     setNotice('');
-    setForm((prev) => ({ ...prev, [field]: value }));
+    setForm((prev) => {
+      const next = { ...prev, [field]: value };
+      if (field === 'calendar' && value !== 'lunar') next.isLeapMonth = false;
+      if (field === 'month' || field === 'year' || field === 'calendar' || field === 'isLeapMonth') {
+        const month = Number(next.month);
+        if (next.isLeapMonth && getLunarLeapMonth(next.year) !== month) next.isLeapMonth = false;
+        const maxDay = next.calendar === 'lunar'
+          ? getLunarMonthDays(next.year, month, next.isLeapMonth)
+          : new Date(next.year, month, 0).getDate();
+        next.day = Math.min(Number(next.day), maxDay || 1);
+      }
+      return next;
+    });
   };
 
   const reset = () => {
@@ -140,6 +148,7 @@ export default function LiuYaoHome() {
       day: next.day,
       hour: next.hour,
       minute: next.minute,
+      isLeapMonth: false,
       method: 'time',
       calendar: 'solar',
     });
@@ -164,6 +173,10 @@ export default function LiuYaoHome() {
     }
 
     const date = dateFromForm(form);
+    if (Number.isNaN(date.getTime())) {
+      setNotice('起卦日期或时间无效，请检查输入。');
+      return;
+    }
     const reading = form.method === 'time' ? performTimeReading(date) : performReading();
     const { id, params } = buildReadingParams(reading, date, form.method, meta);
 
@@ -232,10 +245,24 @@ export default function LiuYaoHome() {
           <span className={styles.rowLabel}>{form.calendar === 'lunar' ? '农历时间' : '公历时间'}</span>
           <label><select value={form.year} onChange={(event) => update('year', event.target.value)}>{range(defaults.year - 5, defaults.year + 5).map((year) => <option key={year} value={year}>{year}</option>)}</select> 年</label>
           <label><select value={form.month} onChange={(event) => update('month', event.target.value)}>{range(1, 12).map((month) => <option key={month} value={month}>{month}</option>)}</select> 月</label>
-          <label><select value={form.day} onChange={(event) => update('day', event.target.value)}>{range(1, 31).map((day) => <option key={day} value={day}>{day}</option>)}</select> 日</label>
+          <label><select value={form.day} onChange={(event) => update('day', event.target.value)}>{range(1, dayCount || 1).map((day) => <option key={day} value={day}>{day}</option>)}</select> 日</label>
           <label><select value={form.hour} onChange={(event) => update('hour', event.target.value)}>{range(0, 23).map((hour) => <option key={hour} value={hour}>{hour}</option>)}</select> 时</label>
           <label><select value={form.minute} onChange={(event) => update('minute', event.target.value)}>{range(0, 59).map((minute) => <option key={minute} value={minute}>{minute}</option>)}</select> 分</label>
         </div>
+
+        {form.calendar === 'lunar' && (
+          <div className={styles.methodRow}>
+            <label className={styles.radioItem}>
+              <input
+                type="checkbox"
+                checked={form.isLeapMonth && getLunarLeapMonth(form.year) === Number(form.month)}
+                disabled={getLunarLeapMonth(form.year) !== Number(form.month)}
+                onChange={(event) => update('isLeapMonth', event.target.checked)}
+              />
+              <span>闰月</span>
+            </label>
+          </div>
+        )}
 
         <div className={styles.methodRow}>
           <span className={styles.rowLabel}>起卦方式</span>

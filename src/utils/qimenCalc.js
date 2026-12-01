@@ -1,6 +1,6 @@
-import { Lunar, Solar } from 'lunar-javascript';
-import { BRANCHES, STEMS, getDayPillar, getHourPillar, getYearPillar } from './baziCalc.js';
-import { formatDateTimeCN } from './dateTime.js';
+import { Solar } from 'lunar-javascript';
+import { BRANCHES, STEMS, dateFromChinaWallTime, getDayPillar, getHourPillar, getYearPillar } from './baziCalc.js';
+import { formatDateTimeCN, getDatePartsInTimeZone } from './dateTime.js';
 
 const PALACES = [
   { name: '坎', pos: 1, direction: '正北' },
@@ -93,9 +93,9 @@ function movePalace(pos, steps, direction) {
 }
 
 function toDateFromSolar(solar) {
-  return new Date(
+  return dateFromChinaWallTime(
     solar.getYear(),
-    solar.getMonth() - 1,
+    solar.getMonth(),
     solar.getDay(),
     solar.getHour(),
     solar.getMinute(),
@@ -109,12 +109,13 @@ function normalizeTerm(term) {
 }
 
 function getTerms(date) {
-  const lunar = Solar.fromDate(date).getLunar();
+  const parts = getDatePartsInTimeZone(date, 'Asia/Shanghai');
+  const lunar = Solar.fromYmdHms(parts.year, parts.month, parts.day, parts.hour, parts.minute, parts.second).getLunar();
   return {
-    previous: normalizeTerm(lunar.getPrevJieQi(true)),
-    next: normalizeTerm(lunar.getNextJieQi(true)),
-    previousJie: normalizeTerm(lunar.getPrevJie(true)),
-    nextJie: normalizeTerm(lunar.getNextJie(true)),
+    previous: normalizeTerm(lunar.getPrevJieQi(false)),
+    next: normalizeTerm(lunar.getNextJieQi(false)),
+    previousJie: normalizeTerm(lunar.getPrevJie(false)),
+    nextJie: normalizeTerm(lunar.getNextJie(false)),
   };
 }
 
@@ -186,24 +187,27 @@ function formatTerm(term) {
 }
 
 function formatLunar(date) {
-  const lunar = Solar.fromDate(date).getLunar();
+  const parts = getDatePartsInTimeZone(date, 'Asia/Shanghai');
+  const lunar = Solar.fromYmdHms(parts.year, parts.month, parts.day, parts.hour, parts.minute, parts.second).getLunar();
   return lunar.toString();
 }
 
-export function calculateQiMen(date = new Date(), options = {}) {
-  const terms = getTerms(date);
+export function calculateQiMen(date = new Date()) {
+  const parts = getDatePartsInTimeZone(date, 'Asia/Shanghai');
+  const chinaDate = dateFromChinaWallTime(parts.year, parts.month, parts.day, parts.hour, parts.minute);
+  const terms = getTerms(chinaDate);
   const termName = terms.previous?.name || '小满';
-  const yuanIndex = getYuanByDay(getDayPillar(date));
+  const yuanIndex = getYuanByDay(getDayPillar(chinaDate));
   const direction = YANG_TERMS.has(termName) ? '阳遁' : '阴遁';
   const ju = TERM_YUAN_JU[termName]?.[yuanIndex] || 1;
-  const dayPillar = getDayPillar(date);
-  const hourPillar = getHourPillar(dayPillar.stem, date.getHours());
-  const yearPillar = getYearPillar(date);
-  const lunar = Lunar.fromDate(date);
+  const dayPillar = getDayPillar(chinaDate);
+  const hourPillar = getHourPillar(dayPillar.stem, parts.hour);
+  const yearPillar = getYearPillar(chinaDate);
+  const lunar = Solar.fromYmdHms(parts.year, parts.month, parts.day, parts.hour, parts.minute, 0).getLunar();
   const monthPillar = {
-    stem: lunar.getMonthInGanZhi()[0],
-    branch: lunar.getMonthInGanZhi()[1],
-    full: lunar.getMonthInGanZhi(),
+    stem: lunar.getMonthInGanZhiExact()[0],
+    branch: lunar.getMonthInGanZhiExact()[1],
+    full: lunar.getMonthInGanZhiExact(),
   };
   const xun = getXunInfo(hourPillar);
   const earthPlate = buildEarthPlate(ju, direction);
@@ -229,15 +233,14 @@ export function calculateQiMen(date = new Date(), options = {}) {
   });
 
   return {
-    date,
-    method: options.method || '转盘奇门',
-    juMethod: options.juMethod || '拆补无闰法',
+    date: chinaDate,
+    method: '简化转盘法',
     direction,
     ju,
     yuan: YUAN_NAMES[yuanIndex],
     termName,
     terms,
-    lunarText: formatLunar(date),
+    lunarText: formatLunar(chinaDate),
     pillars: {
       year: yearPillar,
       month: monthPillar,

@@ -321,7 +321,28 @@ function ZiWeiAiReading({ chart }) {
 
 export default function ZiWeiChart() {
   const [params] = useSearchParams();
-  const chart = calculateZiWei(paramsToZiWeiOptions(params));
+  let chart;
+  let chartError = '';
+  try {
+    chart = calculateZiWei(paramsToZiWeiOptions(params));
+  } catch (error) {
+    chartError = error instanceof Error ? error.message : '出生日期无效，请返回检查输入。';
+  }
+
+  if (!chart) {
+    return (
+      <div className={styles.page}>
+        <Seo
+          title="紫微斗数排盘 · 输入有误 · 易解"
+          description="出生日期无效，请检查日期、月份和闰月选项后重新排盘。"
+          path="/ziwei/chart"
+        />
+        <Link to="/ziwei" className={styles.back}>← 紫微斗数</Link>
+        <h1 className={styles.title}>无法生成紫微命盘</h1>
+        <p className={styles.chartError} role="alert">{chartError}</p>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.page}>

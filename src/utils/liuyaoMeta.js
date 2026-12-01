@@ -1,5 +1,6 @@
 import { BRANCHES, calculateBaZiFromDate } from './baziCalc.js';
-import { formatDateTimeCN } from './dateTime.js';
+import { formatDateTimeCN, getDatePartsInTimeZone } from './dateTime.js';
+import { Solar } from 'lunar-javascript';
 
 const PALACE_BY_HEXAGRAM = {
   1:'乾宫', 44:'乾宫', 33:'乾宫', 12:'乾宫', 20:'乾宫', 23:'乾宫', 35:'乾宫', 14:'乾宫',
@@ -173,11 +174,24 @@ function findBranchGroup(branch) {
   return Object.entries(BRANCH_GROUPS).find(([, branches]) => branches.includes(branch))?.[0] || '申子辰';
 }
 
+function solarToInstant(solar) {
+  return new Date(Date.UTC(
+    solar.getYear(),
+    solar.getMonth() - 1,
+    solar.getDay(),
+    solar.getHour() - 8,
+    solar.getMinute(),
+    solar.getSecond(),
+  ));
+}
+
 function buildSolarTerms(year) {
-  return SOLAR_TERMS.map(([name, month, day]) => ({
-    name,
-    date: new Date(year, month - 1, day, 0, 0, 0, 0),
-  }));
+  const lunar = Solar.fromYmd(year, 4, 1).getLunar();
+  const table = lunar.getJieQiTable();
+  return SOLAR_TERMS.flatMap(([name]) => {
+    const solar = table[name];
+    return solar ? [{ name, date: solarToInstant(solar) }] : [];
+  });
 }
 
 export function getHexagramPalace(hexagramId) {
@@ -207,10 +221,11 @@ export function getSixGods(dayStem) {
 }
 
 export function getAdjacentSolarTerms(date) {
+  const { year } = getDatePartsInTimeZone(date, 'Asia/Shanghai');
   const terms = [
-    ...buildSolarTerms(date.getFullYear() - 1),
-    ...buildSolarTerms(date.getFullYear()),
-    ...buildSolarTerms(date.getFullYear() + 1),
+    ...buildSolarTerms(year - 1),
+    ...buildSolarTerms(year),
+    ...buildSolarTerms(year + 1),
   ].sort((a, b) => a.date - b.date);
   const current = date.getTime();
   const previous = [...terms].reverse().find((term) => term.date.getTime() <= current);

@@ -8,6 +8,7 @@ import { useReadingHistory } from '../../hooks/useReadingHistory.js';
 import { HEXAGRAMS } from '../../data/hexagrams.js';
 import { ZHOUYI_TEXT } from '../../data/zhouyiText.js';
 import { dateFromSearchParams, formatDateTimeCN } from '../../utils/dateTime.js';
+import { getDatePartsInTimeZone, isValidChinaWallDateTime } from '../../utils/dateTime.js';
 import HexagramDisplay from '../../components/HexagramDisplay.jsx';
 import {
   formatLunarDate,
@@ -344,7 +345,10 @@ export default function ReadingResult() {
     const routeHex = HEXAGRAMS.find((item) => item.id === Number(id));
     if (!routeHex) return null;
 
+    if (params.has('dt') && !isValidChinaWallDateTime(params.get('dt'))) return null;
+
     const date = dateFromSearchParams(params);
+    if (Number.isNaN(date.getTime())) return null;
     const lines = normalizeLines(params.get('lines'), routeHex.lines);
     const values = normalizeValues(params.get('values'), lines);
     const baseHex = findHexagramByLines(lines, routeHex);
@@ -413,6 +417,7 @@ export default function ReadingResult() {
     values,
     voidBranches,
   } = reading;
+  const castParts = getDatePartsInTimeZone(date, 'Asia/Shanghai');
   const baseZhouyi = zhouyiFor(baseHex);
   const changedZhouyi = zhouyiFor(changedHex);
   const baseFullName = getHexagramFullName(baseHex);
@@ -439,11 +444,11 @@ export default function ReadingResult() {
     source,
     date: formatDateTimeCN(date),
     castAt: {
-      year: date.getFullYear(),
-      month: date.getMonth() + 1,
-      day: date.getDate(),
-      hour: date.getHours(),
-      minute: date.getMinutes(),
+      year: castParts.year,
+      month: castParts.month,
+      day: castParts.day,
+      hour: castParts.hour,
+      minute: castParts.minute,
     },
     lunarDate: formatLunarDate(date),
     pillars: {

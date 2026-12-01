@@ -1,11 +1,11 @@
 ﻿import { useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Seo from '../../components/Seo.jsx';
 import { CREDIT_COSTS } from '../../data/creditPlans.js';
 import { useAccount } from '../../hooks/useAccount.js';
-import { calculateBaZiFromDate, calculateBaZiFromLunar } from '../../utils/baziCalc.js';
-import { dateFromSearchParams } from '../../utils/dateTime.js';
+import { calculateBaZiFromDate, calculateBaZiFromLunar, resolveBirthplaceLongitude } from '../../utils/baziCalc.js';
+import { dateFromSearchParams, getDatePartsInTimeZone } from '../../utils/dateTime.js';
 import { apiErrorMessage, authHeaders } from '../../utils/apiAuth.js';
 import styles from './BaZiChart.module.css';
 
@@ -22,10 +22,9 @@ const AI_FOCUS_OPTIONS = [
   { value: 'luck', label: '大运流年' },
   { value: 'wellbeing', label: '健康习惯' },
 ];
-const pad = (value) => String(value).padStart(2, '0');
-
 function chartFromParams(params) {
   const gender = params.get('gender') === 'female' ? 'female' : 'male';
+  const place = resolveBirthplaceLongitude(params.get('birthplace'));
   const calendar = params.get('calendar') || (params.get('ly') ? 'lunar' : 'solar');
 
   try {
@@ -34,30 +33,18 @@ function chartFromParams(params) {
         year: Number(params.get('ly')),
         month: Number(params.get('lm')),
         day: Number(params.get('ld')),
+        isLeapMonth: params.get('leap') === 'true',
         hour: Number(params.get('lh') || 0),
         minute: Number(params.get('lmin') || 0),
         gender,
+        longitude: place.longitude ?? 120,
       });
     }
 
-    return calculateBaZiFromDate(dateFromSearchParams(params), { gender, calendarType: 'solar' });
+    return calculateBaZiFromDate(dateFromSearchParams(params), { gender, calendarType: 'solar', longitude: place.longitude ?? 120 });
   } catch {
     return null;
   }
-}
-
-function formatStewardBirthdate(date) {
-  return [
-    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`,
-    `${pad(date.getHours())}:${pad(date.getMinutes())}`,
-  ].join(' ');
-}
-
-function getApiError(data, fallback, status) {
-  if (typeof data?.error === 'string') return data.error;
-  if (data?.error?.message) return data.error.message;
-  if (status) return fallback;
-  return fallback;
 }
 
 function compactPillar(pillar) {
@@ -84,7 +71,7 @@ function compactLuck(item) {
 }
 
 function buildUpcomingAnnualLuck(annualLuck) {
-  const currentYear = new Date().getFullYear();
+  const currentYear = getDatePartsInTimeZone(new Date(), 'Asia/Shanghai').year;
   const firstIndex = annualLuck.findIndex((item) => item.year >= currentYear);
   const start = firstIndex >= 0 ? firstIndex : Math.max(0, annualLuck.length - 8);
   return annualLuck.slice(start, start + 8).map((item) => ({
@@ -97,10 +84,7 @@ function buildUpcomingAnnualLuck(annualLuck) {
   }));
 }
 
-function buildBaZiAiPayload({ baZi, stewardData, birthplace, focusLabel }) {
-  const config = stewardData?.config;
-  const yun = stewardData?.bazi?.yun;
-
+function buildBaZiAiPayload({ baZi, birthplace, focusLabel }) {
   return {
     focus: focusLabel,
     birth: {
@@ -116,18 +100,17 @@ function buildBaZiAiPayload({ baZi, stewardData, birthplace, focusLabel }) {
       startAgeText: baZi.startAgeText,
       transitText: baZi.transitText,
       voidBranches: baZi.voidBranches,
+      timeZone: baZi.timeZone,
+      trueSolarTime: baZi.trueSolarText,
     },
-    calibration: config ? {
-      inputTime: config.inputTime,
-      trueSolarTime: config.trueSolarTime,
-      birthplace: config.birthplace,
-      preciseStart: yun?.start_desc || '',
-      preciseStartTime: yun?.start_time || '',
-      daYun: (yun?.da_yun || []).slice(0, 8).map((item) => ({
-        pillar: item.pillar,
-        startAge: item.start_age,
-      })),
-    } : null,
+    calibration: {
+      inputTime: baZi.solarText,
+      trueSolarTime: baZi.trueSolarText,
+      birthplace,
+      preciseStart: baZi.startAgeText,
+      preciseStartTime: baZi.transitText,
+      daYun: baZi.luckPillars.map((item) => ({ pillar: item.full, startAge: item.startAge })),
+    },
     dayMaster: baZi.dayMaster,
     pillars: {
       year: compactPillar(baZi.year),
@@ -173,69 +156,47 @@ function PillarCard({ label, pillar, isDay }) {
   );
 }
 
-function StewardPanel({ status, data, error }) {
-  const config = data?.config;
-  const yun = data?.bazi?.yun;
-  const daYun = yun?.da_yun?.slice(0, 8) || [];
-  const statusLabel = {
-    ready: '已完成',
-    error: '暂不可用',
-    idle: '校准中',
-    loading: '校准中',
-  }[status] || '校准中';
-
+function StewardPanel({ baZi, birthplace, birthplaceLongitude, birthplaceSupported }) {
   return (
     <section className={styles.stewardPanel}>
       <div className={styles.stewardHead}>
         <div>
           <p>出生地校时</p>
-          <h2>真太阳时与起运校准</h2>
+          <h2>真太阳时与起运规则</h2>
         </div>
-        <span>{statusLabel}</span>
+        <span>已应用于主盘</span>
       </div>
-
-      {status === 'loading' && (
-        <p className={styles.stewardState}>正在校准出生地、真太阳时与精确起运。</p>
-      )}
-
-      {status === 'error' && (
-        <p className={styles.stewardError}>{error}</p>
-      )}
-
-      {status === 'ready' && config && (
-        <>
-          <div className={styles.stewardFacts}>
-            <div>
-              <span>出生地</span>
-              <strong>{config.birthplace.name}</strong>
-              <small>东经 {config.birthplace.longitude}°</small>
-            </div>
-            <div>
-              <span>真太阳时</span>
-              <strong>{config.trueSolarTime}</strong>
-              <small>民用时 {config.inputTime}</small>
-            </div>
-            <div>
-              <span>精确起运</span>
-              <strong>{yun?.start_desc || '待校验'}</strong>
-              <small>{yun?.start_time || config.lunarDate}</small>
-            </div>
-          </div>
-          <div className={styles.stewardLuck} aria-label="校准后大运">
-            {daYun.map((item) => (
-              <span key={`${item.index}-${item.pillar}`}>
-                {item.pillar}<small>{item.start_age}岁</small>
-              </span>
-            ))}
-          </div>
-          <p className={styles.stewardFoot}>校准结果用于核对时辰、大运和后续 AI 报告依据。</p>
-        </>
-      )}
+      <div className={styles.stewardFacts}>
+        <div>
+          <span>出生地</span>
+          <strong>{birthplace || '东八区标准经度'}</strong>
+          <small>东经约 {birthplaceLongitude}°{!birthplaceSupported && '（未识别，按默认经度）'}</small>
+        </div>
+        <div>
+          <span>真太阳时</span>
+          <strong>{baZi.trueSolarText}</strong>
+          <small>北京时间 {baZi.solarText}</small>
+        </div>
+        <div>
+          <span>起运</span>
+          <strong>{baZi.startAgeText}</strong>
+          <small>起运时间 {baZi.transitText}</small>
+        </div>
+      </div>
+      <div className={styles.stewardLuck} aria-label="主盘大运">
+        {baZi.luckPillars.slice(0, 8).map((item) => (
+          <span key={`${item.startAge}-${item.full}`}>
+            {item.full}<small>{item.startAge}岁起</small>
+          </span>
+        ))}
+      </div>
+      <p className={styles.stewardFoot}>年、月柱按北京时间的精确节气时刻；日、时柱按经度与均时差校正后的真太阳时。起运按出生瞬间到节气的实际时差折算（3日折1年、1日折4个月、1时辰折10天）。</p>
+      {!birthplaceSupported && <p className={styles.stewardError}>未识别出生地，当前暂按东经 120°计算；请返回选择支持的省市名或输入经度。</p>}
     </section>
   );
 }
 
-function BaZiAiReading({ baZi, stewardData, birthplace }) {
+function BaZiAiReading({ baZi, birthplace }) {
   const { account, refreshAccount, session } = useAccount();
   const [focus, setFocus] = useState('overall');
   const [style, setStyle] = useState('plain');
@@ -247,10 +208,9 @@ function BaZiAiReading({ baZi, stewardData, birthplace }) {
   const focusLabel = AI_FOCUS_OPTIONS.find((item) => item.value === focus)?.label || '综合命局';
   const payload = useMemo(() => buildBaZiAiPayload({
     baZi,
-    stewardData,
     birthplace,
     focusLabel,
-  }), [baZi, birthplace, focusLabel, stewardData]);
+  }), [baZi, birthplace, focusLabel]);
   const reportTitle = `${payload.pillars.year.full}${payload.pillars.month.full}${payload.pillars.day.full}${payload.pillars.hour.full} 八字报告`;
 
   const requestReading = async () => {
@@ -270,7 +230,7 @@ function BaZiAiReading({ baZi, stewardData, birthplace }) {
           depth,
         }),
       });
-      const data = await apiErrorMessage(response, getApiError({}, 'AI 解读失败', response.status));
+      const data = await apiErrorMessage(response, 'AI 解读失败');
       setResult(data.text);
       await refreshAccount();
       setStatus('ready');
@@ -285,7 +245,7 @@ function BaZiAiReading({ baZi, stewardData, birthplace }) {
       <div className={styles.aiReadingHead}>
         <div>
           <h2>八字 AI 深度解读</h2>
-          <p>结合四柱、十神、旺衰、大运流年与真太阳时校准生成参考报告。</p>
+          <p>结合当前主盘四柱、十神、旺衰、大运流年与真太阳时规则生成参考报告。</p>
         </div>
         <span className={styles.costBadge}>{cost} 积分/次</span>
       </div>
@@ -366,7 +326,7 @@ function BaZiAiReading({ baZi, stewardData, birthplace }) {
           <span>四柱十神</span>
           <span>旺衰纳音</span>
           <span>神煞大运</span>
-          <span>{stewardData?.config ? '真太阳时校准' : '基础排盘'}</span>
+          <span>真太阳时已用于主盘</span>
         </div>
 
         {status === 'error' && (
@@ -434,56 +394,13 @@ export default function BaZiChart() {
   const [params] = useSearchParams();
   const paramsKey = params.toString();
   const baZi = useMemo(() => chartFromParams(new URLSearchParams(paramsKey)), [paramsKey]);
-  const [stewardStatus, setStewardStatus] = useState('idle');
-  const [stewardData, setStewardData] = useState(null);
-  const [stewardError, setStewardError] = useState('');
-  const gender = params.get('gender') === 'female' ? 'female' : 'male';
   const birthplace = params.get('birthplace') || '120.0';
+  const birthplaceSupported = resolveBirthplaceLongitude(params.get('birthplace')).supported;
 
-  useEffect(() => {
-    if (!baZi) return undefined;
-
-    const controller = new AbortController();
-    queueMicrotask(() => {
-      if (controller.signal.aborted) return;
-      setStewardStatus('loading');
-      setStewardData(null);
-      setStewardError('');
-    });
-
-    fetch('/api/metaphysics', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Yijie-Client': 'browser',
-      },
-      signal: controller.signal,
-      body: JSON.stringify({
-        mode: 'bazi',
-        birthdate: formatStewardBirthdate(baZi.solarDate),
-        sex: gender,
-        birthplace,
-      }),
-    })
-      .then(async (response) => {
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(getApiError(data, '校时数据暂不可用', response.status));
-        setStewardData(data);
-        setStewardStatus('ready');
-      })
-      .catch((err) => {
-        if (err.name === 'AbortError') return;
-        setStewardError(err.message || '校时数据暂不可用');
-        setStewardStatus('error');
-      });
-
-    return () => controller.abort();
-  }, [baZi, birthplace, gender]);
-
-  if (!baZi || baZi.solarDate.getFullYear() < 1900 || baZi.solarDate.getFullYear() > 2100) {
+  if (!baZi || baZi.solarYear < 1900 || baZi.solarYear > 2100) {
     return (
       <div className={styles.page}>
-        <p className={styles.error}>请输入有效的出生日期，年份需在 1900-2100 之间。</p>
+        <p className={styles.error}>请输入有效的出生日期，年份需在 1900–2100 之间；农历月份、闰月和日期也必须真实存在。</p>
         <Link to="/bazi/chart" className={styles.back}>← 重新输入</Link>
       </div>
     );
@@ -505,18 +422,28 @@ export default function BaZiChart() {
           <strong>农历：{baZi.lunarText}</strong>
         </div>
         <div className={styles.infoLine}>
+          <span>时间口径</span>
+          <strong>北京时间 UTC+8 · 真太阳时 {baZi.trueSolarText}</strong>
+          <small>年、月柱按北京时间的精确节气时刻；日、时柱按出生地真太阳时。子初换日流派可能不同。</small>
+        </div>
+        <div className={styles.infoLine}>
           <span>节气</span>
           <strong>前一节气：{baZi.previousTermText}</strong>
           <strong>后一节气：{baZi.nextTermText}</strong>
         </div>
         <div className={styles.infoLine}>
           <span>起运</span>
-          <strong>起运岁数：{baZi.startAgeText}</strong>
+          <strong>起运时差：{baZi.startAgeText}</strong>
           <strong>交运时间：{baZi.transitText}</strong>
         </div>
       </section>
 
-      <StewardPanel status={stewardStatus} data={stewardData} error={stewardError} />
+      <StewardPanel
+        baZi={baZi}
+        birthplace={birthplace}
+        birthplaceLongitude={resolveBirthplaceLongitude(params.get('birthplace')).longitude ?? 120}
+        birthplaceSupported={birthplaceSupported}
+      />
 
       <section className={styles.pillars}>
         {PILLARS.map(([key, label]) => (
@@ -552,7 +479,7 @@ export default function BaZiChart() {
         </div>
       </section>
 
-      <BaZiAiReading baZi={baZi} stewardData={stewardData} birthplace={birthplace} />
+      <BaZiAiReading baZi={baZi} birthplace={birthplace} />
 
     </div>
   );

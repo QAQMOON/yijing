@@ -53,7 +53,7 @@ assert.ok(!e2eSmoke.includes('test.skip'), 'local E2E smoke tests should not con
 assert.ok(e2eSmoke.includes('setupSignedInCommercialMocks'), 'local E2E should cover signed-in commercial flows with route mocks');
 
 const packageJson = read('package.json');
-for (const expected of ['reportsApi.test.mjs', 'logRedaction.test.mjs', '"smoke:prod": "node scripts/smoke-check.mjs"']) {
+for (const expected of ['reportsApi.test.mjs', 'deletedReportReplay.test.mjs', 'logRedaction.test.mjs', '"smoke:prod": "node scripts/smoke-check.mjs"']) {
   assert.ok(packageJson.includes(expected), `package scripts should include ${expected}`);
 }
 

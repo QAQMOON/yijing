@@ -2,15 +2,18 @@ import { useMemo, useState } from 'react';
 import Seo from '../../components/Seo.jsx';
 import { useNavigate } from 'react-router-dom';
 import styles from './ZiWeiHome.module.css';
+import { getLunarLeapMonth, getLunarMonthDays } from '../../utils/ziweiCalc.js';
+import { getDatePartsInTimeZone } from '../../utils/dateTime.js';
 
 function currentParts() {
   const now = new Date();
+  const parts = getDatePartsInTimeZone(now, 'Asia/Shanghai');
   return {
-    year: now.getFullYear(),
-    month: now.getMonth() + 1,
-    day: now.getDate(),
-    hour: now.getHours(),
-    minute: now.getMinutes(),
+    year: parts.year,
+    month: parts.month,
+    day: parts.day,
+    hour: parts.hour,
+    minute: parts.minute,
   };
 }
 
@@ -34,15 +37,22 @@ export default function ZiWeiHome() {
     fixLeap: true,
   });
   const dayOptions = useMemo(
-    () => range(1, form.calendar === 'lunar' ? 30 : daysInMonth(form.year, form.month)),
-    [form.calendar, form.year, form.month],
+    () => range(1, form.calendar === 'lunar'
+      ? getLunarMonthDays(form.year, form.month, form.isLeapMonth)
+      : daysInMonth(form.year, form.month)),
+    [form.calendar, form.year, form.month, form.isLeapMonth],
   );
+  const hasLeapMonth = form.calendar === 'lunar'
+    && getLunarLeapMonth(form.year) === Number(form.month);
 
   const update = (field, value) => setForm((prev) => {
     const parsed = typeof value === 'boolean' ? value : Number(value);
     const next = { ...prev, [field]: Number.isNaN(parsed) ? value : parsed };
-    const maxDay = next.calendar === 'lunar' ? 30 : daysInMonth(next.year, next.month);
-    return { ...next, day: Math.min(next.day, maxDay) };
+    if (next.isLeapMonth && getLunarLeapMonth(next.year) !== Number(next.month)) next.isLeapMonth = false;
+    const maxDay = next.calendar === 'lunar'
+      ? getLunarMonthDays(next.year, next.month, next.isLeapMonth)
+      : daysInMonth(next.year, next.month);
+    return { ...next, day: Math.min(next.day, Math.max(1, maxDay)) };
   });
 
   const buildParams = (parts, mode) => new URLSearchParams({
@@ -105,7 +115,7 @@ export default function ZiWeiHome() {
         </div>
 
         <div className={styles.timeLine}>
-          <span className={styles.rowLabel}>{form.calendar === 'lunar' ? '农历' : '阳历'}</span>
+          <span className={styles.rowLabel}>{form.calendar === 'lunar' ? '农历' : '阳历'} · 北京时间 UTC+8</span>
           <label><select value={form.year} onChange={(event) => update('year', event.target.value)}>{range(defaults.year - 90, defaults.year + 5).map((year) => <option key={year} value={year}>{year}</option>)}</select> 年</label>
           <label><select value={form.month} onChange={(event) => update('month', event.target.value)}>{range(1, 12).map((month) => <option key={month} value={month}>{month}</option>)}</select> 月</label>
           <label><select value={form.day} onChange={(event) => update('day', event.target.value)}>{dayOptions.map((day) => <option key={day} value={day}>{day}</option>)}</select> 日</label>
@@ -126,8 +136,8 @@ export default function ZiWeiHome() {
             <input type="radio" name="astroType" value="human" checked={form.astroType === 'human'} onChange={(event) => update('astroType', event.target.value)} />
             人盘
           </label>
-          <label className={form.calendar === 'lunar' ? '' : styles.disabled}>
-            <input type="checkbox" checked={form.calendar === 'lunar' && form.isLeapMonth} disabled={form.calendar !== 'lunar'} onChange={(event) => update('isLeapMonth', event.target.checked)} />
+          <label className={hasLeapMonth ? '' : styles.disabled}>
+            <input type="checkbox" checked={form.calendar === 'lunar' && form.isLeapMonth} disabled={!hasLeapMonth} onChange={(event) => update('isLeapMonth', event.target.checked)} />
             闰月
           </label>
           <label>

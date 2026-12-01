@@ -1,16 +1,18 @@
 import { useMemo, useState } from 'react';
 import Seo from '../../components/Seo.jsx';
 import { useNavigate } from 'react-router-dom';
+import { getDatePartsInTimeZone, toChinaDateTimeInputValue } from '../../utils/dateTime.js';
 import styles from './QiMenHome.module.css';
 
 function currentParts() {
   const now = new Date();
+  const parts = getDatePartsInTimeZone(now, 'Asia/Shanghai');
   return {
-    year: now.getFullYear(),
-    month: now.getMonth() + 1,
-    day: now.getDate(),
-    hour: now.getHours(),
-    minute: now.getMinutes(),
+    year: parts.year,
+    month: parts.month,
+    day: parts.day,
+    hour: parts.hour,
+    minute: parts.minute,
   };
 }
 
@@ -33,12 +35,7 @@ function toParamDate(form) {
 export default function QiMenHome() {
   const navigate = useNavigate();
   const defaults = useMemo(() => currentParts(), []);
-  const [form, setForm] = useState({
-    ...defaults,
-    basis: 'calendar',
-    plate: 'rotating',
-    juMethod: 'chaibu',
-  });
+  const [form, setForm] = useState(defaults);
 
   const dayOptions = useMemo(() => range(1, daysInMonth(form.year, form.month)), [form.year, form.month]);
 
@@ -54,21 +51,15 @@ export default function QiMenHome() {
     const params = new URLSearchParams({
       dt: toParamDate(form),
       mode: 'custom',
-      basis: form.basis,
-      plate: form.plate,
-      juMethod: form.juMethod,
     });
     navigate(`/qimen/display?${params.toString()}`);
   };
 
   const useCurrentTime = () => {
-    const now = currentParts();
+    const nowValue = toChinaDateTimeInputValue(new Date());
     const params = new URLSearchParams({
-      dt: toParamDate({ ...form, ...now }),
+      dt: nowValue,
       mode: 'now',
-      basis: form.basis,
-      plate: form.plate,
-      juMethod: form.juMethod,
     });
     navigate(`/qimen/display?${params.toString()}`);
   };
@@ -77,7 +68,7 @@ export default function QiMenHome() {
     <div className={styles.page}>
       <Seo
         title="奇门遁甲排盘 · 八门九星九宫 · 易解"
-        description="易解奇门遁甲工具支持按公历或四柱起局，提供转盘、飞盘、拆补无闰法与超接置闰法选项。"
+        description="易解奇门遁甲工具按公历时间生成简化转盘九宫盘，展示阴阳遁、局数、八门、九星与八神。"
         path="/qimen"
       />
       <h1 className={styles.title}>奇门遁甲</h1>
@@ -86,6 +77,9 @@ export default function QiMenHome() {
       <p className={styles.desc}>
         奇门遁甲，三式之一。以洛书九宫为基，排八门、布九星、转八神、推三奇六仪。
         阳遁阴遁各九局，共十八局。定方位，择时机，趋吉避凶，运筹帷幄。
+      </p>
+      <p className={styles.desc}>
+        当前提供按公历时间起局的简化转盘规则。飞盘、按四柱起局和超接置闰尚未实现，暂不提供选择。时间按北京时间（UTC+8）解释。
       </p>
 
       <form className={styles.panel} onSubmit={submit}>
@@ -96,33 +90,6 @@ export default function QiMenHome() {
           <label><select value={form.day} onChange={(event) => update('day', event.target.value)}>{dayOptions.map((day) => <option key={day} value={day}>{day}</option>)}</select> 日</label>
           <label><select value={form.hour} onChange={(event) => update('hour', event.target.value)}>{range(0, 23).map((hour) => <option key={hour} value={hour}>{hour}</option>)}</select> 时</label>
           <label><select value={form.minute} onChange={(event) => update('minute', event.target.value)}>{range(0, 59).map((minute) => <option key={minute} value={minute}>{minute}</option>)}</select> 分</label>
-        </div>
-
-        <div className={styles.optionGrid}>
-          <label>
-            <input type="radio" name="basis" value="calendar" checked={form.basis === 'calendar'} onChange={(event) => update('basis', event.target.value)} />
-            按公历起局
-          </label>
-          <label>
-            <input type="radio" name="basis" value="fourPillars" checked={form.basis === 'fourPillars'} onChange={(event) => update('basis', event.target.value)} />
-            按四柱起局
-          </label>
-          <label>
-            <input type="radio" name="plate" value="rotating" checked={form.plate === 'rotating'} onChange={(event) => update('plate', event.target.value)} />
-            转盘奇门
-          </label>
-          <label>
-            <input type="radio" name="plate" value="flying" checked={form.plate === 'flying'} onChange={(event) => update('plate', event.target.value)} />
-            飞盘奇门
-          </label>
-          <label>
-            <input type="radio" name="juMethod" value="chaibu" checked={form.juMethod === 'chaibu'} onChange={(event) => update('juMethod', event.target.value)} />
-            拆补无闰法
-          </label>
-          <label>
-            <input type="radio" name="juMethod" value="zhirun" checked={form.juMethod === 'zhirun'} onChange={(event) => update('juMethod', event.target.value)} />
-            超接置闰法
-          </label>
         </div>
 
         <div className={styles.actions}>

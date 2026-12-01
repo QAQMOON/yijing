@@ -1,4 +1,5 @@
 import { getStorageItem, setStorageItem } from './safeStorage.js';
+import { getDatePartsInTimeZone } from './dateTime.js';
 
 const DAILY_HEXAGRAM_SEED_KEY = 'yijie-daily-hexagram-seed';
 
@@ -12,7 +13,8 @@ function hashToIndex(key) {
 }
 
 function getDateKey(date) {
-  return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+  const { year, month, day } = getDatePartsInTimeZone(date, 'Asia/Shanghai');
+  return `${year}-${month}-${day}`;
 }
 
 function createSeed() {
@@ -39,8 +41,6 @@ export function getDailyHexagramIndex(date = new Date(), seed = getVisitorSeed()
 }
 
 export function formatDateCN(date = new Date()) {
-  const y = date.getFullYear();
-  const m = date.getMonth() + 1;
-  const d = date.getDate();
+  const { year: y, month: m, day: d } = getDatePartsInTimeZone(date, 'Asia/Shanghai');
   return `${y}年${m}月${d}日`;
 }

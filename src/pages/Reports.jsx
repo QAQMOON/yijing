@@ -53,7 +53,12 @@ function ReportCard({ report, onDelete }) {
           ))}
         </div>
       </details>
-      <button type="button" onClick={() => onDelete(report.id)}>删除报告</button>
+      <button
+        type="button"
+        onClick={() => {
+          if (window.confirm('删除这份报告？已扣除的积分不会退还。相同内容之后不能直接重放生成。')) onDelete(report.id);
+        }}
+      >删除报告</button>
     </article>
   );
 }

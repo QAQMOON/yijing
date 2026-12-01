@@ -14,6 +14,15 @@ import {
   getSupabaseServiceClient,
 } from './_supabase.js';
 
+export const deepSeekDependencies = {
+  authenticateRequest,
+  ensureProfileAndStarterCredits,
+  getCreditBalance,
+  getProcessedAiReportByIdempotencyKey,
+  getSupabaseServiceClient,
+  consumeCreditAndSaveReport,
+};
+
 const DEEPSEEK_URL = 'https://api.deepseek.com/chat/completions';
 const REQUEST_TIMEOUT_MS = 25000;
 const CACHE_TTL_MS = 60 * 60 * 1000;
@@ -495,7 +504,10 @@ async function requestDeepSeek(payload) {
   };
 }
 
-export default async function handler(req, res) {
+export function createDeepSeekReadingHandler(overrides = {}) {
+  const services = { ...deepSeekDependencies, ...overrides };
+
+  return async function handler(req, res) {
   if (req.method === 'OPTIONS') {
     res.statusCode = 204;
     res.setHeader('Allow', 'POST, OPTIONS');
@@ -512,11 +524,11 @@ export default async function handler(req, res) {
   try {
     const raw = await readBody(req);
     const payload = normalizePayload(raw ? JSON.parse(raw) : {});
-    const { user } = await authenticateRequest(req);
-    await ensureProfileAndStarterCredits(user);
+    const { user } = await services.authenticateRequest(req);
+    await services.ensureProfileAndStarterCredits(user);
     const cacheKey = buildPayloadCacheKey(payload);
     const idempotencyKey = buildReportIdempotencyKey({ userId: user.id, cacheKey });
-    const processed = await getProcessedAiReportByIdempotencyKey({
+    const processed = await services.getProcessedAiReportByIdempotencyKey({
       userId: user.id,
       idempotencyKey,
     });
@@ -525,21 +537,21 @@ export default async function handler(req, res) {
       return;
     }
 
-    const balance = await getCreditBalance(user.id);
+    const balance = await services.getCreditBalance(user.id);
     assertSufficientCredits(balance, AI_READING_COST);
     const requester = `user:${user.id}`;
     const cached = getCachedResult(cacheKey);
     const rateHeaders = checkRateLimit(requester);
     const result = cached || await requestDeepSeek(payload);
     if (!cached) setCachedResult(cacheKey, result);
-    const saved = await consumeCreditAndSaveReport({
+    const saved = await services.consumeCreditAndSaveReport({
       userId: user.id,
       payload,
       result,
       idempotencyKey,
     });
     if (saved.alreadyProcessed) {
-      const processedAfterRace = await getProcessedAiReportByIdempotencyKey({
+      const processedAfterRace = await services.getProcessedAiReportByIdempotencyKey({
         userId: user.id,
         idempotencyKey,
       });
@@ -561,4 +573,7 @@ export default async function handler(req, res) {
     }
     sendError(res, error);
   }
+  };
 }
+
+export default createDeepSeekReadingHandler();

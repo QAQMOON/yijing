@@ -1,22 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import Seo from '../components/Seo.jsx';
 import { calculateBaZiFromDate } from '../utils/baziCalc.js';
+import { getDatePartsInTimeZone, parseChinaWallDateTime, toChinaDateTimeInputValue } from '../utils/dateTime.js';
 import styles from './PocketTools.module.css';
-
-function toInputValue(date) {
-  const pad = (value) => String(value).padStart(2, '0');
-  return [
-    date.getFullYear(),
-    '-',
-    pad(date.getMonth() + 1),
-    '-',
-    pad(date.getDate()),
-    'T',
-    pad(date.getHours()),
-    ':',
-    pad(date.getMinutes()),
-  ].join('');
-}
 
 function hourName(hour) {
   const branches = ['子', '丑', '丑', '寅', '寅', '卯', '卯', '辰', '辰', '巳', '巳', '午', '午', '未', '未', '申', '申', '酉', '酉', '戌', '戌', '亥', '亥', '子'];
@@ -35,12 +21,14 @@ function PillarCard({ label, pillar }) {
 }
 
 export default function PocketTools() {
-  const [dateValue, setDateValue] = useState(() => toInputValue(new Date()));
-  const chart = useMemo(() => {
-    const date = new Date(dateValue);
+  const [dateValue, setDateValue] = useState(() => toChinaDateTimeInputValue(new Date()));
+  const selectedDate = parseChinaWallDateTime(dateValue);
+  const selectedHour = Number.isNaN(selectedDate.getTime()) ? 0 : getDatePartsInTimeZone(selectedDate, 'Asia/Shanghai').hour;
+  const chart = (() => {
+    const date = parseChinaWallDateTime(dateValue);
     if (Number.isNaN(date.getTime())) return null;
     return calculateBaZiFromDate(date);
-  }, [dateValue]);
+  })();
 
   return (
     <div className={styles.page}>
@@ -58,7 +46,7 @@ export default function PocketTools() {
 
       <section className={styles.inputPanel}>
         <label>
-          <span>选择公历时间</span>
+            <span>选择公历时间（北京时间 UTC+8）</span>
           <input
             type="datetime-local"
             value={dateValue}
@@ -72,7 +60,7 @@ export default function PocketTools() {
           <section className={styles.summaryGrid}>
             <article>
               <span>时辰</span>
-              <strong>{hourName(new Date(dateValue).getHours())}</strong>
+              <strong>{hourName(selectedHour)}</strong>
               <p>按当前小时换算传统时辰。</p>
             </article>
             <article>

@@ -7,6 +7,14 @@ import styles from './ThreePans.module.css';
 export default function ThreePans() {
   const [params] = useSearchParams();
   const date = dateFromSearchParams(params);
+  if (Number.isNaN(date.getTime())) {
+    return (
+      <div className={styles.page}>
+        <Link to="/daliuren" className={styles.back}>← 大六壬</Link>
+        <p role="alert">起课日期或时间无效，请检查输入后重试。</p>
+      </div>
+    );
+  }
   const chart = calculateDaLiuRen(date);
 
   return (
@@ -19,7 +27,7 @@ export default function ThreePans() {
       <Link to="/daliuren" className={styles.back}>← 大六壬</Link>
 
       <h1 className={styles.title}>天地人三盘</h1>
-      <p className={styles.subtitle}>{formatDateTimeCN(date)} · 月将{chart.monthGeneral}加{chart.hourBranch}时</p>
+      <p className={styles.subtitle}>{formatDateTimeCN(date)}（北京时间 UTC+8）· 月将{chart.monthGeneral}加{chart.hourBranch}时</p>
       <div className={styles.divider} />
 
       <div className={styles.metaGrid}>
@@ -76,7 +84,7 @@ export default function ThreePans() {
 
       <div className={styles.infoCard}>
         <h3>关于大六壬</h3>
-        <p>此为学习版大六壬盘。当前按公历月份取月将，以占时布天盘，并生成四课三传的展示结构。若要进入严密断课，还需要继续补入节气月将、贵人昼夜、课传法则与神煞体系。</p>
+        <p>此为学习版大六壬盘。当前以公历月份近似取月将、按占时布天盘，四课三传使用固定展示结构；尚未实现精确节气月将、贵人昼夜和传统课传法，不能作为完整大六壬课传使用。</p>
       </div>
     </div>
   );

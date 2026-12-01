@@ -81,14 +81,19 @@ async function deleteReport(req, res, user, services) {
   }
 
   const supabase = services.getSupabaseServiceClient();
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('ai_reports')
     .delete()
     .eq('id', id)
-    .eq('user_id', user.id);
+    .eq('user_id', user.id)
+    .select('id');
 
   if (error) {
     throw new CommercialError(500, 'report_delete_failed', '报告删除失败');
+  }
+
+  if (!data?.length) {
+    throw new CommercialError(404, 'report_not_found', '报告不存在或无法删除');
   }
 
   sendJson(res, 200, { ok: true });

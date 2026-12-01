@@ -46,6 +46,9 @@ function createReportsQuery(state) {
       this.mode = 'delete';
       return this;
     },
+    select() {
+      return this;
+    },
     eq(key, value) {
       this.filters.push([key, value]);
       return this;
@@ -59,8 +62,9 @@ function createReportsQuery(state) {
     },
     async execute() {
       if (this.mode === 'delete') {
+        const deleted = state.reports.filter((row) => matchesFilters(row, this.filters));
         state.reports = state.reports.filter((row) => !matchesFilters(row, this.filters));
-        return { error: null };
+        return { data: deleted.map((row) => ({ id: row.id })), error: null };
       }
 
       const rows = state.reports.filter((row) => matchesFilters(row, this.filters)).slice(0, this.limitValue);
@@ -169,8 +173,20 @@ function createHandler(state, overrides = {}) {
     body: JSON.stringify({ id: otherReportId }),
   });
 
-  assert.equal(response.status, 200);
+  assert.equal(response.status, 404);
+  assert.equal(response.payload.error.code, 'report_not_found');
   assert.equal(state.reports.some((report) => report.id === otherReportId), true);
+}
+
+{
+  const state = { reports: [] };
+  const response = await invoke(createHandler(state), {
+    method: 'DELETE',
+    body: JSON.stringify({ id: ownReportId }),
+  });
+
+  assert.equal(response.status, 404);
+  assert.equal(response.payload.error.code, 'report_not_found');
 }
 
 {

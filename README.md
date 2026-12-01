@@ -56,7 +56,9 @@ npm run test:e2e
 
 `npm run build` 会先生成 sitemap，再执行 Vite 构建，最后运行 `scripts/prerender-static.mjs`，为公开路由生成带独立 title、description、canonical 和基础正文的静态 HTML。`npm run test:e2e` 会自动构建、注入本地 fake Supabase 客户端配置、启动 Vite preview、运行 Playwright mock smoke tests，并在结束后关闭本地服务；它不依赖真实 Supabase 或 DeepSeek。部署后可用 `SMOKE_BASE_URL=https://your-domain npm run smoke:prod` 做公开站冒烟；真实 Supabase + DeepSeek 链路验收见 [docs/production-smoke-test.md](docs/production-smoke-test.md)。
 
-本地 `npm run dev` 会直接处理 `/api/liuyao-reading`；`/api/deepseek-reading` 如果本地没有配置 `DEEPSEEK_API_KEY`，会代理到线上 Vercel 接口，方便在本地预览时测试 AI 解读。`/api/metaphysics` 是 Vercel Python 函数，本地开发时同样代理到线上接口。若要完全本地调用 DeepSeek，请在本机环境变量或 `.env.local` 中配置服务端密钥，不要使用 `VITE_` 前缀。
+本地 `npm run dev` 会直接处理 `/api/liuyao-reading`、`/api/account` 和 `/api/reports`。八字年/月柱、真太阳时、起运和大运在浏览器本地按统一规则计算，不请求校时服务。未配置 `DEEPSEEK_API_KEY` 时，`/api/deepseek-reading` 会返回本地不可用提示；配置 `DEEPSEEK_API_KEY` 后，AI 接口会在本地调用 DeepSeek。
+
+如需有意把未实现的接口请求转发到某个开发/预览 API，可在启动 Vite 前设置 `YIJIE_DEV_API_PROXY_TARGET` 为目标 HTTP(S) origin；Vite 启动时会在终端显示该目标。此变量没有默认值，也不会继承 `VITE_APP_BASE_URL`。不要把生产服务作为默认代理目标。
 
 ## 环境变量
 
@@ -83,7 +85,7 @@ SUPABASE_SERVICE_ROLE_KEY
 
 上线前必须按顺序应用 Supabase migrations：`0001_accounts_credits_reports.sql`、`0002_commercial_mvp_rpc.sql`、`0003_ai_report_idempotency.sql`。当前不接真实微信、支付宝或 Stripe 支付；`/pricing` 只保留套餐说明和后续支付入口。
 
-八字真太阳时校准使用 `api/metaphysics.py`，并在 `api/metaphysics_core/` 中 vendored `superzhang21/metaphysics-steward` 的八字相关 MIT 子集。Vercel Python 函数依赖见 `requirements.txt`。
+当前前端八字主盘在浏览器本地按出生地经度与近似均时差计算真太阳时；年/月柱和起运使用精确节气时刻。`api/metaphysics.py` 仍保留旧版服务端校时实现，不再作为主盘计算链路。该旧函数使用 `api/metaphysics_core/` 中 vendored 的 `superzhang21/metaphysics-steward` 八字相关 MIT 子集，依赖见 `requirements.txt`。
 
 ## 部署
 
