@@ -351,10 +351,13 @@ export default function ZiWeiChart() {
         description="查看易解紫微斗数命盘结果，包括命身十二宫、主星辅星、四化、大限、小限、流年、流月与命身主信息。"
         path="/ziwei/chart"
       />
-      <Link to="/ziwei" className={styles.back}>← 紫微斗数</Link>
-      <h1 className={styles.title}>紫微斗数排盘</h1>
-      <p className={styles.subtitle}>{chart.calendarText} {chart.dateText} · {chart.gender}命 · {chart.plateTypeText}</p>
-      <div className={styles.divider} />
+      <header className={styles.chartHeader}>
+        <Link to="/ziwei" className={styles.back}>← 紫微斗数</Link>
+        <div className={styles.chartHeading}>
+          <h1 className={styles.title}>紫微斗数排盘</h1>
+          <p className={styles.subtitle}>{chart.calendarText} {chart.dateText} · {chart.gender}命 · {chart.plateTypeText}</p>
+        </div>
+      </header>
 
       <div className={styles.frame}>
         <div className={styles.frameTitle}>紫微斗数</div>

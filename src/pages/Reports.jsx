@@ -66,7 +66,7 @@ function ReportCard({ report, onDelete }) {
 export default function Reports() {
   const { account } = useAccount();
   const [domain, setDomain] = useState('all');
-  const { reports, status, error, deleteReport } = useAiReports(domain);
+  const { reports, status, error, loadMoreError, deleteReport, loadMore, hasMore, isLoadingMore } = useAiReports(domain);
 
   return (
     <div className={styles.page}>
@@ -153,11 +153,19 @@ export default function Reports() {
             <Link to="/liuyao/cast">先起一卦</Link>
           </div>
         ) : (
-          <div className={styles.reportList}>
-            {reports.map((report) => (
-              <ReportCard key={report.id} report={report} onDelete={deleteReport} />
-            ))}
-          </div>
+          <>
+            <div className={styles.reportList}>
+              {reports.map((report) => (
+                <ReportCard key={report.id} report={report} onDelete={deleteReport} />
+              ))}
+            </div>
+            {loadMoreError && <p className={styles.loadMoreError} role="alert">{loadMoreError}</p>}
+          </>
+        )}
+        {account && status === 'ready' && hasMore && (
+          <button className={styles.loadMore} type="button" onClick={loadMore} disabled={isLoadingMore}>
+            {isLoadingMore ? '正在加载…' : '加载更早的报告'}
+          </button>
         )}
       </section>
     </div>

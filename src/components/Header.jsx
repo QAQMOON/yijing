@@ -25,21 +25,24 @@ export default function Header() {
   const renderThemeSelect = (className) => (
     <label className={className}>
       <span className={styles.themeLabel}>纸色</span>
-      <select
-        aria-label="选择背景主题"
-        className={styles.themeSelect}
-        value={themeId}
-        onChange={(event) => setThemeId(event.target.value)}
-      >
-        {themes.map((theme) => (
-          <option key={theme.id} value={theme.id}>{theme.name}</option>
-        ))}
-      </select>
+      <span className={styles.themeSelectWrap}>
+        <select
+          aria-label="选择背景主题"
+          className={styles.themeSelect}
+          value={themeId}
+          onChange={(event) => setThemeId(event.target.value)}
+        >
+          {themes.map((theme) => (
+            <option key={theme.id} value={theme.id}>{theme.name}</option>
+          ))}
+        </select>
+        <span className={styles.themeSelectArrow} aria-hidden="true" />
+      </span>
     </label>
   );
 
   return (
-    <header className={styles.header}>
+    <header className={`${styles.header} ${menuOpen ? styles.headerOpen : ''}`}>
       <div className={styles.inner}>
         <NavLink to="/" className={styles.logo} onClick={() => setMenuOpen(false)}>
           <span className={styles.logoSeal} aria-hidden="true">易</span>

@@ -12,6 +12,7 @@ import {
   getCreditBalance,
   getProcessedAiReportByIdempotencyKey,
   getSupabaseServiceClient,
+  consumeAiRateLimit,
 } from './_supabase.js';
 
 export const deepSeekDependencies = {
@@ -21,6 +22,7 @@ export const deepSeekDependencies = {
   getProcessedAiReportByIdempotencyKey,
   getSupabaseServiceClient,
   consumeCreditAndSaveReport,
+  consumeAiRateLimit,
 };
 
 const DEEPSEEK_URL = 'https://api.deepseek.com/chat/completions';
@@ -35,8 +37,8 @@ const DAILY_LIMIT_MAX = Number(process.env.AI_DAILY_LIMIT_MAX || 40);
 
 const globalState = globalThis.__YIJIE_DEEPSEEK_STATE__ || {
   responseCache: new Map(),
-  rateBuckets: new Map(),
 };
+globalState.responseCache ||= new Map();
 globalThis.__YIJIE_DEEPSEEK_STATE__ = globalState;
 
 class HttpError extends Error {
@@ -247,36 +249,28 @@ async function consumeCreditAndSaveReport({ userId, payload, result, idempotency
   };
 }
 
-function hitBucket(key, max, windowMs) {
-  const now = Date.now();
-  const current = globalState.rateBuckets.get(key);
-  if (!current || current.resetAt <= now) {
-    const next = { count: 1, resetAt: now + windowMs };
-    globalState.rateBuckets.set(key, next);
-    return { limit: max, remaining: max - 1, resetAt: next.resetAt };
-  }
-
-  if (current.count >= max) {
-    const retryAfter = Math.max(1, Math.ceil((current.resetAt - now) / 1000));
+async function checkRateLimit(requester, dependencies = deepSeekDependencies) {
+  const result = await dependencies.consumeAiRateLimit({
+    userId: requester.replace(/^user:/, ''),
+    route: 'deepseek-reading',
+    windowSeconds: Math.ceil(RATE_LIMIT_WINDOW_MS / 1000),
+    limit: RATE_LIMIT_MAX,
+    dailyWindowSeconds: Math.ceil(DAILY_LIMIT_WINDOW_MS / 1000),
+    dailyLimit: DAILY_LIMIT_MAX,
+  });
+  if (!result.allowed) {
+    const retryAfter = Math.max(1, result.retryAfter);
     throw new HttpError(429, 'rate_limit_exceeded', `请求过于频繁，请 ${retryAfter} 秒后再试`, {
       'Retry-After': retryAfter,
-      'X-RateLimit-Limit': max,
+      'X-RateLimit-Limit': result.limit,
       'X-RateLimit-Remaining': 0,
-      'X-RateLimit-Reset': Math.ceil(current.resetAt / 1000),
+      'X-RateLimit-Reset': result.resetAt,
     });
   }
-
-  current.count += 1;
-  return { limit: max, remaining: max - current.count, resetAt: current.resetAt };
-}
-
-function checkRateLimit(requester) {
-  const shortWindow = hitBucket(`short:${requester}`, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_MS);
-  const dailyWindow = hitBucket(`daily:${requester}`, DAILY_LIMIT_MAX, DAILY_LIMIT_WINDOW_MS);
   return {
-    'X-RateLimit-Limit': shortWindow.limit,
-    'X-RateLimit-Remaining': Math.min(shortWindow.remaining, dailyWindow.remaining),
-    'X-RateLimit-Reset': Math.ceil(shortWindow.resetAt / 1000),
+    'X-RateLimit-Limit': result.limit,
+    'X-RateLimit-Remaining': result.remaining,
+    'X-RateLimit-Reset': result.resetAt,
   };
 }
 
@@ -541,7 +535,7 @@ export function createDeepSeekReadingHandler(overrides = {}) {
     assertSufficientCredits(balance, AI_READING_COST);
     const requester = `user:${user.id}`;
     const cached = getCachedResult(cacheKey);
-    const rateHeaders = checkRateLimit(requester);
+    const rateHeaders = await checkRateLimit(requester, services);
     const result = cached || await requestDeepSeek(payload);
     if (!cached) setCachedResult(cacheKey, result);
     const saved = await services.consumeCreditAndSaveReport({

@@ -106,6 +106,27 @@
 .small .yin::before { left: 0; }
 .small .yin::after { right: 0; }
 
+.compact {
+  width: min(180px, 100%);
+  gap: clamp(5px, 0.7vw, 7px);
+  padding-block: 3px;
+}
+
+.compact .line {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+}
+
+.compact .yin::before,
+.compact .yin::after {
+  width: 40%;
+  height: 6px;
+}
+
+.compact .yin::before { left: 0; }
+.compact .yin::after { right: 0; }
+
 @media (prefers-reduced-motion: reduce) {
   .line {
     animation: none;

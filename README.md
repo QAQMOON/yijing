@@ -83,7 +83,9 @@ SUPABASE_URL
 SUPABASE_SERVICE_ROLE_KEY
 ```
 
-上线前必须按顺序应用 Supabase migrations：`0001_accounts_credits_reports.sql`、`0002_commercial_mvp_rpc.sql`、`0003_ai_report_idempotency.sql`。当前不接真实微信、支付宝或 Stripe 支付；`/pricing` 只保留套餐说明和后续支付入口。
+上线前必须按顺序应用 Supabase migrations：`0001_accounts_credits_reports.sql`、`0002_commercial_mvp_rpc.sql`、`0003_ai_report_idempotency.sql`、`0004_shared_account_queries.sql`。当前不接真实微信、支付宝或 Stripe 支付；`/pricing` 只保留套餐说明和后续支付入口。
+
+积分余额使用数据库聚合查询；报告历史采用基于创建时间和报告 ID 的游标分页；AI 短时与日限流由数据库 RPC 跨服务实例原子执行。
 
 当前前端八字主盘在浏览器本地按出生地经度与近似均时差计算真太阳时；年/月柱和起运使用精确节气时刻。`api/metaphysics.py` 仍保留旧版服务端校时实现，不再作为主盘计算链路。该旧函数使用 `api/metaphysics_core/` 中 vendored 的 `superzhang21/metaphysics-steward` 八字相关 MIT 子集，依赖见 `requirements.txt`。
 

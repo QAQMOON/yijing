@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import Header from './Header.jsx';
 import Footer from './Footer.jsx';
 import BottomNav from './BottomNav.jsx';
@@ -7,8 +8,23 @@ import styles from './Layout.module.css';
 
 const MotionOrnaments = lazy(() => import('./MotionOrnaments.jsx'));
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname]);
+
+  return null;
+}
+
 export default function Layout({ children }) {
+  const { pathname } = useLocation();
   const mainRef = useRef(null);
+  const isZiweiResult = pathname === '/ziwei/chart';
+  const isChartResult = pathname === '/bazi/result'
+    || isZiweiResult
+    || pathname.startsWith('/liuyao/reading/');
 
   useEffect(() => {
     const root = mainRef.current;
@@ -51,12 +67,19 @@ export default function Layout({ children }) {
 
   return (
     <div className={styles.layout}>
+      <ScrollToTop />
       <Suspense fallback={null}>
         <MotionOrnaments />
       </Suspense>
       <a className={styles.skipLink} href="#main-content">跳到主要内容</a>
       <Header />
-      <main id="main-content" ref={mainRef} className={styles.main}>{children}</main>
+      <main
+        id="main-content"
+        ref={mainRef}
+        className={`${styles.main} ${isChartResult ? styles.chartResultMain : ''} ${isZiweiResult ? styles.ziweiResultMain : ''}`}
+      >
+        {children}
+      </main>
       <Footer />
       <PwaInstallPrompt />
       <BottomNav />

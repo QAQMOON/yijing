@@ -118,7 +118,7 @@ function ZhouyiBlock({ hexagram, title }) {
 
 function NajiaTable({ rows }) {
   return (
-    <div className={styles.najiaCard}>
+    <div className={styles.najiaCard} role="region" aria-label="纳甲排盘，可横向滚动" tabIndex={0}>
       <div className={styles.najiaTitle}>纳甲排盘</div>
       <table className={styles.najiaTable}>
         <thead>
@@ -482,13 +482,16 @@ export default function ReadingResult() {
   };
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-chart-result>
       <Seo
         title={`六爻排盘 · ${baseFullName}之${changedFullName} · 易解`}
         description={`易解六爻排盘结果：本卦${baseFullName}，变卦${changedFullName}，展示干支、六神、纳甲、动爻、卦辞与电脑解卦。`}
         path={`/liuyao/reading/${baseHex.id}`}
       />
-      <p className={styles.breadcrumb}>← <Link to="/liuyao/cast">重新起卦</Link></p>
+      <header className={styles.resultHeader}>
+        <Link to="/liuyao/cast" className={styles.breadcrumb}>← 重新起卦</Link>
+        <h1 className={styles.chartHeading}>六爻排盘</h1>
+      </header>
 
       <section className={styles.topInfoBox} aria-label="排盘基础信息">
         <div className={styles.infoRow}>
@@ -521,7 +524,7 @@ export default function ReadingResult() {
         </div>
       </section>
 
-      <section className={styles.hero}>
+      <section className={styles.hero} aria-label="六爻排盘">
         <div className={styles.paipanFrame}>
           <div className={styles.hexPair}>
             <div className={styles.hexCard}>
@@ -533,7 +536,7 @@ export default function ReadingResult() {
                 <p>第{baseHex.id}卦·{baseHex.meaning}</p>
               </div>
               <div className={styles.hexLines}>
-                <HexagramDisplay lines={lines} size="xlarge" />
+                <HexagramDisplay lines={lines} size="compact" />
               </div>
             </div>
             <div className={styles.hexCard}>
@@ -545,7 +548,7 @@ export default function ReadingResult() {
                 <p>第{changedHex.id}卦·{changedHex.meaning}</p>
               </div>
               <div className={styles.hexLines}>
-                <HexagramDisplay lines={changedLines} size="xlarge" />
+                <HexagramDisplay lines={changedLines} size="compact" />
               </div>
             </div>
           </div>

@@ -58,6 +58,16 @@ test('mobile header stays compact', async ({ page }) => {
   expect(headerHeight).toBeLessThanOrEqual(130);
 });
 
+test('switching main navigation routes returns the page to the top', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/liuyao');
+  await page.evaluate(() => window.scrollTo(0, 900));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await page.locator('header nav[aria-label="主要导航"] a[href="/bazi"]').click();
+  await expect(page).toHaveURL(/\/bazi$/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
 test('footer legal links work', async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
@@ -123,6 +133,39 @@ test('ziwei validates lunar month length and rejects invalid chart URLs', async 
   await year.selectOption('2026');
   await month.selectOption('4');
   await expect(day.locator('option')).toHaveCount(29);
+});
+
+test('ziwei chart fits a laptop viewport without dark outer framing or clipped palace text', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/ziwei/chart?calendar=solar&year=1990&month=5&day=8&hour=12&minute=0&gender=male&astroType=heaven');
+
+  const chart = page.locator('#main-content [class*="chartGrid"]');
+  await expect(chart).toBeVisible();
+  const layout = await chart.evaluate((grid) => {
+    const rect = grid.getBoundingClientRect();
+    const frame = grid.parentElement;
+    const center = grid.querySelector('section[class*="centerPanel"]');
+    const cells = [...grid.children].filter((child) => child.tagName === 'SECTION');
+    const headerColor = getComputedStyle(frame.querySelector('[class*="frameTitle"]')).backgroundColor;
+    const centerColor = getComputedStyle(center).backgroundColor;
+    return {
+      top: rect.top,
+      bottom: rect.bottom,
+      outerBackground: getComputedStyle(frame).backgroundColor,
+      outerBorderWidth: getComputedStyle(frame).borderWidth,
+      palaceCount: cells.length - 1,
+      palaceTextFits: cells.filter((cell) => cell !== center).every((cell) => cell.scrollHeight <= cell.clientHeight + 1),
+      titleMatchesCenter: headerColor === centerColor,
+    };
+  });
+
+  expect(layout.top).toBeGreaterThan(0);
+  expect(layout.bottom).toBeLessThanOrEqual(720);
+  expect(layout.outerBackground).toBe('rgba(0, 0, 0, 0)');
+  expect(layout.outerBorderWidth).toBe('0px');
+  expect(layout.palaceCount).toBe(12);
+  expect(layout.palaceTextFits).toBe(true);
+  expect(layout.titleMatchesCenter).toBe(true);
 });
 
 test('AI reading flow is saved with mocked DeepSeek response', async ({ page }) => {
@@ -230,6 +273,47 @@ test('signed-in reports page shows balance and deletes own report', async ({ pag
   page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: '删除报告' }).click();
   await expect(page.getByText('还没有 AI 报告。')).toBeVisible();
+});
+
+test('reports history loads older pages without dropping existing reports', async ({ page }) => {
+  const reports = Array.from({ length: 65 }, (_, index) => createMockReport({
+    id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
+    title: `分页报告 ${index + 1}`,
+    question: `分页问题 ${index + 1}`,
+    createdAt: '2026-06-21T00:00:00.000Z',
+  }));
+  await setupSignedInCommercialMocks(page, { reports });
+
+  await page.goto('/reports');
+  await expect(page.getByText('分页报告 1', { exact: true })).toBeVisible();
+  await expect(page.getByText('分页报告 30', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '加载更早的报告' })).toBeVisible();
+  await page.getByRole('button', { name: '加载更早的报告' }).click();
+  await expect(page.getByText('分页报告 31', { exact: true })).toBeVisible();
+  await expect(page.getByText('分页报告 1', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '加载更早的报告' }).click();
+  await expect(page.getByText('分页报告 65', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '加载更早的报告' })).toHaveCount(0);
+});
+
+test('stale report requests cannot overwrite a newer filter result', async ({ page }) => {
+  const reports = [
+    createMockReport({ id: '00000000-0000-4000-8000-000000000001', domain: 'bazi', title: '旧筛选报告' }),
+    createMockReport({ id: '00000000-0000-4000-8000-000000000002', domain: 'liuyao', title: '新筛选报告' }),
+  ];
+  await setupSignedInCommercialMocks(page, {
+    reports,
+    reportsDelayMs: (domain) => (domain === 'bazi' ? 600 : 0),
+  });
+
+  await page.goto('/reports');
+  await page.getByRole('button', { name: '八字', exact: true }).click();
+  await page.getByRole('button', { name: '六爻', exact: true }).click();
+  await expect(page.getByText('新筛选报告', { exact: true })).toBeVisible();
+  await expect(page.getByText('旧筛选报告', { exact: true })).toHaveCount(0);
+  await page.waitForTimeout(700);
+  await expect(page.getByText('新筛选报告', { exact: true })).toBeVisible();
+  await expect(page.getByText('旧筛选报告', { exact: true })).toHaveCount(0);
 });
 
 test('insufficient credits shows a clear message and does not save report', async ({ page }) => {

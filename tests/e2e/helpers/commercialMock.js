@@ -123,13 +123,35 @@ export async function mockCommercialApis(page, options = {}) {
     if (request.method() === 'GET') {
       const url = new URL(request.url());
       const domain = url.searchParams.get('domain');
+      const cursor = url.searchParams.get('cursor');
       const reports = domain
         ? state.reports.filter((report) => report.domain === domain)
         : state.reports;
+      const pageSize = 30;
+      const cursorReport = cursor
+        ? JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8'))
+        : null;
+      const start = cursorReport
+        ? reports.findIndex((report) => report.id === cursorReport.id) + 1
+        : 0;
+      const safeStart = start < 0 ? reports.length : start;
+      const page = reports.slice(safeStart, safeStart + pageSize);
+      const hasMore = safeStart + pageSize < reports.length;
+      const nextCursor = hasMore
+        ? Buffer.from(JSON.stringify({ id: page.at(-1).id, createdAt: page.at(-1).createdAt })).toString('base64url')
+        : null;
+      const reportsDelayMs = typeof options.reportsDelayMs === 'function'
+        ? options.reportsDelayMs(domain)
+        : options.reportsDelayMs || 0;
+      if (reportsDelayMs > 0) await sleep(reportsDelayMs);
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ reports }),
+        body: JSON.stringify({
+          reports: page,
+          hasMore,
+          nextCursor,
+        }),
       });
       return;
     }

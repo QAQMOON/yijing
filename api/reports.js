@@ -6,6 +6,9 @@ import {
 } from './_supabase.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
+const REPORT_PAGE_SIZE = 30;
+const REPORT_ID_PATTERN = /^[0-9a-f-]{36}$/i;
+const REPORT_CURSOR_PATTERN = /^[A-Za-z0-9_-]+$/;
 const defaultServices = {
   authenticateRequest: defaultAuthenticateRequest,
   ensureProfileAndStarterCredits: defaultEnsureProfileAndStarterCredits,
@@ -29,6 +32,36 @@ function sendError(res, error) {
       message: error.message || '报告数据处理失败',
     },
   });
+}
+
+function encodeCursor(row) {
+  return Buffer.from(JSON.stringify({ createdAt: row.created_at, id: row.id })).toString('base64url');
+}
+
+function decodeCursor(value) {
+  if (!value) return null;
+  if (!REPORT_CURSOR_PATTERN.test(value)) {
+    throw new CommercialError(400, 'invalid_cursor', '报告分页位置无效，请刷新后重试');
+  }
+  let cursor;
+  try {
+    cursor = JSON.parse(Buffer.from(value, 'base64url').toString('utf8'));
+  } catch {
+    throw new CommercialError(400, 'invalid_cursor', '报告分页位置无效，请刷新后重试');
+  }
+  if (
+    !cursor
+    || typeof cursor.createdAt !== 'string'
+    || Number.isNaN(Date.parse(cursor.createdAt))
+    || !REPORT_ID_PATTERN.test(cursor.id || '')
+  ) {
+    throw new CommercialError(400, 'invalid_cursor', '报告分页位置无效，请刷新后重试');
+  }
+  return cursor;
+}
+
+function escapePostgrestValue(value) {
+  return String(value).replace(/[\\(),]/g, (character) => `\\${character}`);
 }
 
 function readBody(req) {
@@ -55,28 +88,42 @@ async function listReports(req, res, user, services) {
   const url = new URL(req.url || '/', 'http://localhost');
   const domain = normalizeReportDomainFilter(url.searchParams.get('domain'));
 
+  const cursor = decodeCursor(url.searchParams.get('cursor'));
+
   let query = supabase
     .from('ai_reports')
     .select('id, domain, title, question, style, depth, provider, model, cost, content, chart, usage, created_at')
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
-    .limit(100);
+    .order('id', { ascending: false })
+    .limit(REPORT_PAGE_SIZE + 1);
 
   if (domain) query = query.eq('domain', domain);
+  if (cursor) {
+    const createdAt = escapePostgrestValue(cursor.createdAt);
+    query = query.or(`created_at.lt.${createdAt},and(created_at.eq.${createdAt},id.lt.${cursor.id})`);
+  }
 
   const { data, error } = await query;
   if (error) {
     throw new CommercialError(500, 'reports_load_failed', '报告历史读取失败');
   }
 
-  sendJson(res, 200, { reports: (data || []).map(mapReportRow) });
+  const rows = data || [];
+  const hasMore = rows.length > REPORT_PAGE_SIZE;
+  const page = rows.slice(0, REPORT_PAGE_SIZE);
+  const last = page.at(-1);
+  const nextCursor = hasMore && last ? encodeCursor(last) : null;
+  sendJson(res, 200, { reports: page.map(mapReportRow), nextCursor, hasMore });
 }
+
+export const reportPagination = { decodeCursor, encodeCursor, pageSize: REPORT_PAGE_SIZE };
 
 async function deleteReport(req, res, user, services) {
   const body = await readBody(req);
   const payload = body ? JSON.parse(body) : {};
   const id = String(payload.id || '').trim();
-  if (!/^[0-9a-f-]{36}$/i.test(id)) {
+  if (!REPORT_ID_PATTERN.test(id)) {
     throw new CommercialError(400, 'validation_error', '报告 ID 无效');
   }
 

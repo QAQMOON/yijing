@@ -18,6 +18,12 @@
   backdrop-filter: blur(22px) saturate(1.12);
 }
 
+@media (max-width: 760px) {
+  :global(body:has([data-chart-result])) .nav {
+    display: none;
+  }
+}
+
 .item {
   display: grid;
   min-width: 0;

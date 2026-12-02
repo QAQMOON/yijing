@@ -125,18 +125,52 @@ export async function getAccountSnapshot(user) {
   };
 }
 
-export async function getCreditBalance(userId) {
-  const supabase = getSupabaseServiceClient();
-  const { data, error } = await supabase
-    .from('credit_ledger')
-    .select('amount')
-    .eq('user_id', userId);
+export async function getCreditBalance(userId, { supabase } = {}) {
+  const client = supabase || getSupabaseServiceClient();
+  const { data, error } = await client.rpc('get_credit_balance', {
+    target_user_id: userId,
+  });
 
   if (error) {
     throw new CommercialError(500, 'credit_load_failed', '积分余额读取失败');
   }
 
-  return (data || []).reduce((total, item) => total + Number(item.amount || 0), 0);
+  const balance = Number(data);
+  if (!Number.isSafeInteger(balance)) {
+    throw new CommercialError(500, 'credit_load_failed', '积分余额结果无效');
+  }
+  return balance;
+}
+
+export async function consumeAiRateLimit({
+  userId,
+  route,
+  windowSeconds,
+  limit,
+  dailyWindowSeconds,
+  dailyLimit,
+  supabase,
+}) {
+  if (!userId) throw new CommercialError(401, 'unauthorized', '请先登录后再继续');
+  const client = supabase || getSupabaseServiceClient();
+  const { data, error } = await client.rpc('consume_ai_rate_limit', {
+    target_user_id: userId,
+    target_route: route,
+    short_window_seconds: windowSeconds,
+    short_limit: limit,
+    daily_window_seconds: dailyWindowSeconds,
+    daily_limit: dailyLimit,
+  });
+  if (error || !data || typeof data.allowed !== 'boolean') {
+    throw new CommercialError(503, 'rate_limit_unavailable', '请求频率检查暂不可用，请稍后重试');
+  }
+  return {
+    allowed: data.allowed,
+    retryAfter: Number(data.retryAfter || 0),
+    limit: Number(data.limit || limit),
+    remaining: Number(data.remaining || 0),
+    resetAt: Number(data.resetAt || 0),
+  };
 }
 
 export async function getProcessedAiReportByIdempotencyKey({ userId, idempotencyKey, supabase }) {

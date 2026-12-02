@@ -51,11 +51,29 @@ for (const expected of [
 const e2eSmoke = read('tests/e2e/smoke.spec.js');
 assert.ok(!e2eSmoke.includes('test.skip'), 'local E2E smoke tests should not contain test.skip');
 assert.ok(e2eSmoke.includes('setupSignedInCommercialMocks'), 'local E2E should cover signed-in commercial flows with route mocks');
+assert.ok(e2eSmoke.includes('reports history loads older pages'), 'local E2E should verify report pagination');
+assert.ok(e2eSmoke.includes('loads older pages without dropping existing reports'), 'local E2E should retain report pages');
 
 const packageJson = read('package.json');
-for (const expected of ['reportsApi.test.mjs', 'deletedReportReplay.test.mjs', 'logRedaction.test.mjs', '"smoke:prod": "node scripts/smoke-check.mjs"']) {
+for (const expected of ['reportsApi.test.mjs', 'deletedReportReplay.test.mjs', 'supabaseQueries.test.mjs', 'logRedaction.test.mjs', '"smoke:prod": "node scripts/smoke-check.mjs"']) {
   assert.ok(packageJson.includes(expected), `package scripts should include ${expected}`);
 }
+
+const accountApi = read('api/_supabase.js');
+assert.ok(accountApi.includes("client.rpc('get_credit_balance'"), 'account balance should be aggregated in Postgres');
+assert.ok(!accountApi.includes(".select('amount')"), 'account balance must not download the full ledger');
+
+const aiApi = read('api/deepseek-reading.js');
+assert.ok(aiApi.includes('await dependencies.consumeAiRateLimit('), 'AI rate limiting should use the shared database function');
+assert.ok(!aiApi.includes('globalState.rateBuckets'), 'AI rate limiting must not be instance-local');
+
+const reportsApi = read('api/reports.js');
+assert.ok(reportsApi.includes('REPORT_PAGE_SIZE = 30'), 'report history should use bounded cursor pages');
+assert.ok(reportsApi.includes('created_at.lt.'), 'report history should use a stable cursor predicate');
+
+const paginationHook = read('src/hooks/useAiReports.js');
+assert.ok(paginationHook.includes('loadMore'), 'report history UI should expose cursor pagination');
+assert.ok(paginationHook.includes('new Set(current.map((report) => report.id))'), 'report pages should de-duplicate overlapping IDs');
 
 const smokeCheck = read('scripts/smoke-check.mjs');
 for (const expected of ['SMOKE_BASE_URL', 'SMOKE_AUTH_TOKEN', 'SMOKE_AI_PAYLOAD_FILE', 'SMOKE_SKIP_API', '/api/account', '/api/reports', '/api/deepseek-reading', 'expectedStatus: 401']) {
@@ -73,6 +91,7 @@ for (const expected of [
   '0001_accounts_credits_reports.sql',
   '0002_commercial_mvp_rpc.sql',
   '0003_ai_report_idempotency.sql',
+  '0004_shared_account_queries.sql',
   '不包含真实微信、支付宝或 Stripe 支付',
   'npm run smoke:prod',
   'production-smoke-test.md',
@@ -88,6 +107,8 @@ for (const expected of [
   'SMOKE_AI_PAYLOAD_FILE',
   'credit_ledger_user_idempotency_key_idx',
   'consume_credit_and_save_ai_report',
+  'get_credit_balance',
+  'consume_ai_rate_limit',
   '不包含真实微信、支付宝或 Stripe 支付',
 ]) {
   assert.ok(productionSmoke.includes(expected), `production smoke guide should include ${expected}`);

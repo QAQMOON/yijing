@@ -300,6 +300,8 @@
 .reportMeta { letter-spacing: 0.04em; }
 .question { border-left: 2px solid var(--color-metal); border-radius: 0; background: color-mix(in srgb, var(--color-bg) 40%, transparent 60%); }
 .reportCard button { min-height: 2.4rem; border-radius: var(--radius-pill); }
+.loadMore { display: block; min-height: 2.75rem; margin: 1.25rem auto 0; padding: 0 1.4rem; border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); background: var(--color-surface-strong); color: var(--color-text-primary); }
+.loadMoreError { margin-top: 1rem; color: #a64035; text-align: center; }
 .empty { padding: 3.5rem; border-color: var(--color-border-strong); border-radius: var(--radius-xl); background: var(--color-surface-strong); box-shadow: var(--shadow-soft); }
 
 @media (max-width: 780px) {

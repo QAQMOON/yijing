@@ -183,14 +183,8 @@ function StewardPanel({ baZi, birthplace, birthplaceLongitude, birthplaceSupport
           <small>起运时间 {baZi.transitText}</small>
         </div>
       </div>
-      <div className={styles.stewardLuck} aria-label="主盘大运">
-        {baZi.luckPillars.slice(0, 8).map((item) => (
-          <span key={`${item.startAge}-${item.full}`}>
-            {item.full}<small>{item.startAge}岁起</small>
-          </span>
-        ))}
-      </div>
-      <p className={styles.stewardFoot}>年、月柱按北京时间的精确节气时刻；日、时柱按经度与均时差校正后的真太阳时。起运按出生瞬间到节气的实际时差折算（3日折1年、1日折4个月、1时辰折10天）。</p>
+      <p className={styles.stewardFoot}>北京时间 UTC+8 · 真太阳时 {baZi.trueSolarText}；校时与起运已应用于主盘。</p>
+      <p className={styles.stewardFoot}>子初换日流派可能不同。</p>
       {!birthplaceSupported && <p className={styles.stewardError}>未识别出生地，当前暂按东经 120°计算；请返回选择支持的省市名或输入经度。</p>}
     </section>
   );
@@ -407,36 +401,13 @@ export default function BaZiChart() {
   }
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-chart-result>
       <Seo
         title={`八字排盘 · ${baZi.solarText} · 易解`}
         description={`易解八字排盘结果：${baZi.solarText}，展示四柱、十神、旺衰、纳音、神煞、大运与流年。`}
         path="/bazi/result"
       />
       <Link to="/bazi/chart" className={styles.backLink}>← 重新排盘</Link>
-
-      <section className={styles.topInfo}>
-        <div className={styles.infoLine}>
-          <span>历法时间</span>
-          <strong>公历：{baZi.solarText}</strong>
-          <strong>农历：{baZi.lunarText}</strong>
-        </div>
-        <div className={styles.infoLine}>
-          <span>时间口径</span>
-          <strong>北京时间 UTC+8 · 真太阳时 {baZi.trueSolarText}</strong>
-          <small>年、月柱按北京时间的精确节气时刻；日、时柱按出生地真太阳时。子初换日流派可能不同。</small>
-        </div>
-        <div className={styles.infoLine}>
-          <span>节气</span>
-          <strong>前一节气：{baZi.previousTermText}</strong>
-          <strong>后一节气：{baZi.nextTermText}</strong>
-        </div>
-        <div className={styles.infoLine}>
-          <span>起运</span>
-          <strong>起运时差：{baZi.startAgeText}</strong>
-          <strong>交运时间：{baZi.transitText}</strong>
-        </div>
-      </section>
 
       <StewardPanel
         baZi={baZi}
@@ -445,11 +416,42 @@ export default function BaZiChart() {
         birthplaceSupported={birthplaceSupported}
       />
 
-      <section className={styles.pillars}>
+      <section className={styles.pillars} aria-label="八字四柱">
         {PILLARS.map(([key, label]) => (
           <PillarCard key={key} label={label} pillar={baZi[key]} isDay={key === 'day'} />
         ))}
       </section>
+
+      <div className={styles.stewardLuck} aria-label="主盘大运">
+        {baZi.luckPillars.slice(0, 8).map((item) => (
+          <span key={`${item.startAge}-${item.full}`}>
+            {item.full}<small>{item.startAge}岁起</small>
+          </span>
+        ))}
+      </div>
+
+      <details className={styles.calculationDetails}>
+        <summary>查看完整出生历法与计算规则</summary>
+        <section className={styles.topInfo}>
+          <div className={styles.infoLine}>
+            <span>历法时间</span>
+            <strong>公历：{baZi.solarText}</strong>
+            <strong>农历：{baZi.lunarText}</strong>
+          </div>
+          <div className={styles.infoLine}>
+            <span>节气</span>
+            <strong>前一节气：{baZi.previousTermText}</strong>
+            <strong>后一节气：{baZi.nextTermText}</strong>
+          </div>
+          <div className={styles.infoLine}>
+            <span>起运</span>
+            <strong>起运时差：{baZi.startAgeText}</strong>
+            <strong>交运时间：{baZi.transitText}</strong>
+          </div>
+          <p className={styles.stewardFoot}>真太阳时按出生地经度与均时差校正；不同流派的子时换日口径可能不同。起运按出生瞬间到节气的实际时差折算（3日折1年、1日折4个月、1时辰折10天）。</p>
+          {!birthplaceSupported && <p className={styles.stewardError}>未识别出生地，当前暂按东经 120°计算；请返回选择支持的省市名或输入经度。</p>}
+        </section>
+      </details>
 
       <section className={styles.section}>
         <div className={styles.sectionHead}>

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import { localApiPlugin } from '../vite.config.js';
+import { consumeAiRateLimit } from '../api/_supabase.js';
 
 function createRequest(pathname) {
   const request = Readable.from([]);
@@ -41,6 +42,26 @@ async function invoke(plugin, pathname) {
 
 const originalFetch = globalThis.fetch;
 let fetchCalls = 0;
+
+const rpcCalls = [];
+const rateLimitClient = {
+  async rpc(name, params) {
+    rpcCalls.push({ name, params });
+    return { data: { allowed: true, retryAfter: 0, limit: 8, remaining: 7, resetAt: 123 }, error: null };
+  },
+};
+const sharedLimit = await consumeAiRateLimit({
+  userId: '00000000-0000-0000-0000-000000000001',
+  route: 'deepseek-reading',
+  windowSeconds: 600,
+  limit: 8,
+  dailyWindowSeconds: 86400,
+  dailyLimit: 40,
+  supabase: rateLimitClient,
+});
+assert.deepEqual(sharedLimit, { allowed: true, retryAfter: 0, limit: 8, remaining: 7, resetAt: 123 });
+assert.equal(rpcCalls[0].name, 'consume_ai_rate_limit');
+assert.equal(rpcCalls[0].params.target_user_id, '00000000-0000-0000-0000-000000000001');
 
 try {
   globalThis.fetch = async () => {

@@ -6,7 +6,7 @@
 
 - GitHub Actions `CI` 已通过。
 - Vercel 已配置 Production 环境变量，且 `SUPABASE_SERVICE_ROLE_KEY`、`DEEPSEEK_API_KEY` 没有 `VITE_` 前缀。
-- Supabase migrations 已按顺序应用：`0001_accounts_credits_reports.sql` -> `0002_commercial_mvp_rpc.sql` -> `0003_ai_report_idempotency.sql`。
+- Supabase migrations 已按顺序应用：`0001_accounts_credits_reports.sql` -> `0002_commercial_mvp_rpc.sql` -> `0003_ai_report_idempotency.sql` -> `0004_shared_account_queries.sql`。
 - 测试账号有可消耗积分；新账号默认应初始化 8 积分。
 
 ## 2. 自动公开冒烟
@@ -83,6 +83,14 @@ where schemaname = 'public'
   and tablename in ('profiles', 'credit_ledger', 'ai_reports', 'orders', 'rate_limit_events')
 order by tablename;
 
+select
+  has_function_privilege('anon', 'public.get_credit_balance(uuid)', 'EXECUTE') as anon_can_read_balance,
+  has_function_privilege('authenticated', 'public.get_credit_balance(uuid)', 'EXECUTE') as authenticated_can_read_balance,
+  has_function_privilege('service_role', 'public.get_credit_balance(uuid)', 'EXECUTE') as service_role_can_read_balance,
+  has_function_privilege('anon', 'public.consume_ai_rate_limit(uuid,text,integer,integer,integer,integer)', 'EXECUTE') as anon_can_consume_rate_limit,
+  has_function_privilege('authenticated', 'public.consume_ai_rate_limit(uuid,text,integer,integer,integer,integer)', 'EXECUTE') as authenticated_can_consume_rate_limit,
+  has_function_privilege('service_role', 'public.consume_ai_rate_limit(uuid,text,integer,integer,integer,integer)', 'EXECUTE') as service_role_can_consume_rate_limit;
+
 select indexname, indexdef
 from pg_indexes
 where schemaname = 'public'
@@ -116,6 +124,7 @@ select
 期望：
 
 - 上述表都开启 RLS。
+- `get_credit_balance` 和 `consume_ai_rate_limit` 的查询结果应为 anon/authenticated=false、service_role=true。
 - `credit_ledger_user_idempotency_key_idx` 存在，且按 `(user_id, idempotency_key)` 唯一约束非空幂等键。
 - 用户只能读取自己的 profile、积分流水、报告历史和订单。
 - `consume_credit_and_save_ai_report` 仅 `service_role` 可执行，`anon` 和 `authenticated` 不应直接执行。
