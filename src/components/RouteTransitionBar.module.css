@@ -4,7 +4,7 @@
   right: 0;
   left: 0;
   z-index: calc(var(--z-grain) + 10);
-  height: 2.5px;
+  height: 3px;
   pointer-events: none;
   overflow: hidden;
   opacity: 0;
@@ -18,20 +18,20 @@
   transform-origin: left center;
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--color-accent) 45%, transparent 55%) 0%,
-    var(--color-accent) 52%,
-    var(--color-gold-bright) 92%,
+    color-mix(in srgb, var(--color-accent) 55%, transparent 45%) 0%,
+    var(--color-accent) 48%,
+    var(--color-gold-bright) 90%,
     #fff8ee 100%
   );
-  box-shadow: 0 0 12px color-mix(in srgb, var(--color-accent) 50%, transparent 50%);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--color-accent) 62%, transparent 38%);
 }
 
 .active {
-  animation: routeBarFade 480ms var(--ease-premium) forwards;
+  animation: routeBarFade 560ms var(--ease-premium) forwards;
 }
 
 .active .glow {
-  animation: routeBarSweep 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: routeBarSweep 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes routeBarSweep {

@@ -15,47 +15,48 @@
 
 .heroShell,
 .dailySection {
-  padding: 0.52rem;
-  border: 1px solid color-mix(in srgb, var(--color-gold) 29%, var(--color-border-strong) 71%);
-  border-radius: calc(var(--radius-xl) + 0.5rem);
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--color-gold-bright) 10%, transparent 90%), transparent 35% 70%, color-mix(in srgb, var(--color-accent) 6%, transparent 94%)),
-    color-mix(in srgb, var(--color-text-primary) 4.5%, transparent 95.5%);
+  padding: 0;
+  border-radius: var(--radius-xl);
+  background: transparent;
   box-shadow: var(--shadow-soft);
-  transition: box-shadow var(--duration-normal) var(--ease-premium), border-color var(--duration-normal) var(--ease-premium);
+  transition: box-shadow var(--duration-normal) var(--ease-premium), transform var(--duration-normal) var(--ease-premium);
 }
 
 .heroShell:hover,
 .dailySection:hover {
-  border-color: color-mix(in srgb, var(--color-gold) 44%, var(--color-border-strong) 56%);
   box-shadow: var(--shadow-float);
 }
 
+/* 左主屏：深墨黑漆鎏金牌匾 */
 .heroCopy {
   position: relative;
   display: flex;
   height: 100%;
   min-height: 36rem;
   overflow: hidden;
-  padding: clamp(2rem, 5vw, 4.75rem);
+  padding: clamp(2.1rem, 4.8vw, 4.1rem);
   justify-content: center;
   flex-direction: column;
+  border: 1px solid rgba(223, 196, 136, 0.24);
   border-radius: var(--radius-xl);
   background:
-    radial-gradient(circle at 92% 8%, color-mix(in srgb, var(--color-accent) 11%, transparent 89%), transparent 24rem),
-    radial-gradient(circle at 12% 94%, color-mix(in srgb, var(--color-jade) 7%, transparent 93%), transparent 20rem),
-    linear-gradient(155deg, var(--color-surface-strong) 0%, color-mix(in srgb, var(--color-bg-light) 78%, var(--color-bg) 22%) 100%);
-  box-shadow: var(--shadow-inset);
+    radial-gradient(circle at 88% 12%, rgba(163, 38, 30, 0.34), transparent 22rem),
+    radial-gradient(circle at 12% 92%, rgba(181, 144, 73, 0.16), transparent 20rem),
+    linear-gradient(148deg, #1b1411 0%, #271a15 52%, #140f0d 100%);
+  color: #faf2e6;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 238, 0.12),
+    inset 0 0 0 1px rgba(223, 196, 136, 0.08);
 }
 
 .heroCopy::before {
   content: '☰';
   position: absolute;
   right: -0.05em;
-  bottom: -0.2em;
-  color: color-mix(in srgb, var(--color-accent) 5.5%, transparent 94.5%);
+  bottom: -0.22em;
+  color: rgba(223, 196, 136, 0.055);
   font-family: var(--font-heading);
-  font-size: clamp(16rem, 30vw, 26rem);
+  font-size: clamp(16rem, 30vw, 25rem);
   line-height: 1;
   transform: rotate(-8deg);
   pointer-events: none;
@@ -64,44 +65,31 @@
 .heroCopy::after {
   content: '';
   position: absolute;
-  inset: 1.25rem;
-  border: 1px solid color-mix(in srgb, var(--color-gold) 17%, transparent 83%);
-  border-radius: calc(var(--radius-xl) - 0.8rem);
-  -webkit-mask:
-    linear-gradient(#000 0 0) top left / 4.5rem 1px no-repeat,
-    linear-gradient(#000 0 0) top left / 1px 4.5rem no-repeat,
-    linear-gradient(#000 0 0) top right / 4.5rem 1px no-repeat,
-    linear-gradient(#000 0 0) top right / 1px 4.5rem no-repeat,
-    linear-gradient(#000 0 0) bottom left / 4.5rem 1px no-repeat,
-    linear-gradient(#000 0 0) bottom left / 1px 4.5rem no-repeat,
-    linear-gradient(#000 0 0) bottom right / 4.5rem 1px no-repeat,
-    linear-gradient(#000 0 0) bottom right / 1px 4.5rem no-repeat;
-  mask:
-    linear-gradient(#000 0 0) top left / 4.5rem 1px no-repeat,
-    linear-gradient(#000 0 0) top left / 1px 4.5rem no-repeat,
-    linear-gradient(#000 0 0) top right / 4.5rem 1px no-repeat,
-    linear-gradient(#000 0 0) top right / 1px 4.5rem no-repeat,
-    linear-gradient(#000 0 0) bottom left / 4.5rem 1px no-repeat,
-    linear-gradient(#000 0 0) bottom left / 1px 4.5rem no-repeat,
-    linear-gradient(#000 0 0) bottom right / 4.5rem 1px no-repeat,
-    linear-gradient(#000 0 0) bottom right / 1px 4.5rem no-repeat;
+  inset: 0.95rem;
+  border: 1px solid rgba(223, 196, 136, 0.22);
+  border-radius: calc(var(--radius-xl) - 0.55rem);
   pointer-events: none;
 }
 
 .heroSeal {
   position: absolute;
-  top: clamp(1.6rem, 4vw, 3rem);
-  right: clamp(1.6rem, 4vw, 3rem);
+  top: clamp(1.65rem, 3.8vw, 2.75rem);
+  right: clamp(1.65rem, 3.8vw, 2.75rem);
   z-index: 2;
   display: grid;
   width: 3.15rem;
-  padding: 0.42rem 0;
+  padding: 0.44rem 0;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 48%, transparent 52%);
-  color: var(--color-accent);
+  border: 1px solid rgba(255, 248, 238, 0.36);
+  border-radius: 0.42rem;
+  background: linear-gradient(155deg, #b52d24, #871c16);
+  color: #fff8ee;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 248, 238, 0.18),
+    0 10px 26px rgba(163, 38, 30, 0.42);
   font-family: var(--font-display);
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
   line-height: 1.5;
   transform: rotate(2deg);
 }
@@ -110,7 +98,8 @@
   content: '';
   position: absolute;
   inset: 0.18rem;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent 72%);
+  border: 1px solid rgba(255, 248, 238, 0.24);
+  border-radius: 0.26rem;
 }
 
 .brandLine {
@@ -118,11 +107,11 @@
   z-index: 1;
   display: inline-flex;
   width: fit-content;
-  margin-bottom: clamp(1.5rem, 3vw, 2.75rem);
+  margin-bottom: clamp(1.25rem, 2.6vw, 2.1rem);
   align-items: center;
-  color: var(--color-text-muted);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  color: rgba(236, 224, 206, 0.68);
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
 }
 
 .brandLine::before {
@@ -130,14 +119,14 @@
   width: 0.46rem;
   height: 0.46rem;
   margin-right: 0.7rem;
-  border: 1px solid var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 18%, transparent 82%);
+  border: 1px solid var(--color-gold-bright);
+  background: rgba(223, 196, 136, 0.28);
   transform: rotate(45deg);
 }
 
 .brandLine span {
   margin-right: 0.55rem;
-  color: var(--color-accent-dark);
+  color: var(--color-gold-bright);
   font-family: var(--font-heading);
   font-weight: 600;
 }
@@ -147,15 +136,16 @@
   z-index: 1;
   display: grid;
   max-width: 44rem;
-  margin-bottom: 1.5rem;
-  font-size: clamp(2.9rem, 5.4vw, 5.35rem);
+  margin-bottom: 1.35rem;
+  color: #fdf7ed;
+  font-size: clamp(2.85rem, 5.2vw, 5.15rem);
   line-height: 1.08;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
 }
 
 .heroCopy h1 em {
-  margin-left: clamp(0rem, 5.5vw, 4.25rem);
-  color: var(--color-accent-dark);
+  margin-left: clamp(0rem, 5vw, 4rem);
+  color: var(--color-gold-bright);
   font-style: normal;
 }
 
@@ -165,33 +155,33 @@
   display: grid;
   grid-template-columns: auto minmax(2rem, 4.5rem) auto minmax(2rem, 4.5rem) auto;
   width: fit-content;
-  margin: -0.6rem 0 1.35rem clamp(0rem, 7vw, 5.5rem);
+  margin: -0.4rem 0 1.25rem clamp(0rem, 6vw, 4.8rem);
   align-items: center;
   gap: 0.65rem;
-  color: var(--color-metal);
+  color: rgba(223, 196, 136, 0.78);
   font-family: var(--font-heading);
-  font-size: 0.64rem;
-  letter-spacing: 0.18em;
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
 }
 
 .heroRule i {
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--color-metal-soft), transparent);
+  background: linear-gradient(90deg, transparent, rgba(223, 196, 136, 0.6), transparent);
 }
 
 .heroRule b {
-  color: var(--color-accent-dark);
+  color: #f6e7cb;
   font-weight: 500;
 }
 
 .heroLead {
   position: relative;
   z-index: 1;
-  max-width: 38rem;
-  margin-bottom: 2rem;
-  color: var(--color-text-secondary);
-  font-size: clamp(0.95rem, 1.4vw, 1.08rem);
-  line-height: 1.9;
+  max-width: 37rem;
+  margin-bottom: 1.65rem;
+  color: rgba(242, 232, 218, 0.76);
+  font-size: clamp(0.94rem, 1.35vw, 1.04rem);
+  line-height: 1.88;
 }
 
 .heroActions {
@@ -208,18 +198,115 @@
 .panelLink,
 .appActions a {
   display: inline-flex;
-  min-height: 3.2rem;
-  padding: 0.42rem 0.48rem 0.42rem 1.35rem;
+  min-height: 3.15rem;
+  padding: 0.4rem 0.48rem 0.4rem 1.35rem;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
+  gap: 0.95rem;
   border-radius: 0.82rem;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
-.primaryAction,
+.primaryAction {
+  border: 1px solid rgba(255, 244, 218, 0.55);
+  background: linear-gradient(135deg, #e2c88d 0%, #bd964c 100%);
+  color: #1a120d;
+  box-shadow: 0 14px 34px rgba(181, 144, 73, 0.3);
+}
+
+.primaryAction i {
+  display: inline-grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(26, 18, 13, 0.14);
+  font-style: normal;
+  transition: transform var(--duration-normal) var(--ease-premium);
+}
+
+.primaryAction:hover {
+  background: linear-gradient(135deg, #ecd6a2 0%, #caa459 100%);
+  color: #140d09;
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px rgba(217, 190, 131, 0.36);
+}
+
+.primaryAction:hover i,
+.panelLink:hover i {
+  transform: translate(0.15rem, -0.15rem) scale(1.05);
+}
+
+.secondaryAction {
+  padding-right: 1.35rem;
+  border: 1px solid rgba(223, 196, 136, 0.34);
+  background: rgba(255, 248, 238, 0.06);
+  color: #f3e7d6;
+}
+
+.secondaryAction:hover {
+  border-color: var(--color-gold-bright);
+  background: rgba(223, 196, 136, 0.14);
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* 五术排盘直达条 */
+.fiveSystemsBar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1.8rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid rgba(223, 196, 136, 0.16);
+}
+
+.systemChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.78rem 0.42rem 0.46rem;
+  border: 1px solid rgba(223, 196, 136, 0.24);
+  border-radius: 0.65rem;
+  background: rgba(255, 248, 238, 0.055);
+  color: #efe2cf;
+  font-size: 0.8rem;
+  transition:
+    background-color var(--duration-fast) var(--ease-premium),
+    border-color var(--duration-fast) var(--ease-premium),
+    transform var(--duration-fast) var(--ease-premium);
+}
+
+.systemChip span {
+  display: inline-grid;
+  width: 1.6rem;
+  height: 1.6rem;
+  place-items: center;
+  border-radius: 0.38rem;
+  background: rgba(163, 38, 30, 0.86);
+  color: #fff8ee;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  line-height: 1;
+}
+
+.systemChip strong {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.systemChip:hover {
+  border-color: var(--color-gold-bright);
+  background: rgba(223, 196, 136, 0.16);
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
 .panelLink,
 .appActions a:first-child {
   border: 1px solid var(--color-text-primary);
@@ -228,7 +315,6 @@
   box-shadow: 0 14px 32px color-mix(in srgb, var(--color-text-primary) 14%, transparent 86%);
 }
 
-.primaryAction i,
 .panelLink i {
   display: inline-grid;
   width: 2.25rem;
@@ -240,7 +326,6 @@
   transition: transform var(--duration-normal) var(--ease-premium);
 }
 
-.primaryAction:hover,
 .panelLink:hover,
 .appActions a:first-child:hover {
   background: var(--color-accent);
@@ -249,12 +334,6 @@
   transform: translateY(-2px);
 }
 
-.primaryAction:hover i,
-.panelLink:hover i {
-  transform: translate(0.15rem, -0.15rem) scale(1.04);
-}
-
-.secondaryAction,
 .appActions a:last-child {
   padding-right: 1.35rem;
   border: 1px solid var(--color-border-strong);
@@ -262,7 +341,6 @@
   color: var(--color-text-secondary);
 }
 
-.secondaryAction:hover,
 .appActions a:last-child:hover {
   border-color: var(--color-accent-light);
   color: var(--color-accent-dark);
@@ -273,97 +351,94 @@
   position: relative;
   z-index: 1;
   display: flex;
-  margin-top: clamp(2.5rem, 6vw, 5rem);
+  margin-top: 1.5rem;
   flex-wrap: wrap;
-  gap: 0.85rem 1.5rem;
+  gap: 0.75rem 1.4rem;
 }
 
 .heroFacts span {
-  color: var(--color-text-muted);
+  color: rgba(228, 215, 196, 0.56);
   font-family: var(--font-numeric);
-  font-size: 0.66rem;
-  letter-spacing: 0.08em;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
 }
 
 .heroFacts span::before {
   content: '';
   display: inline-block;
-  width: 0.35rem;
-  height: 0.35rem;
-  margin-right: 0.55rem;
-  border-radius: 0;
-  background: var(--color-accent);
-  vertical-align: 0.08em;
+  width: 0.34rem;
+  height: 0.34rem;
+  margin-right: 0.5rem;
+  background: var(--color-gold-bright);
+  transform: rotate(45deg);
+  vertical-align: 0.12em;
 }
 
+/* 右侧今日一卦：明宣象牙白画轴（与左黑漆鎏金形成鲜明阴阳对照） */
 .dailySection {
   align-self: stretch;
 }
 
 .dailyCard {
-  --color-text-primary: #f6eee3;
-  --color-text-secondary: #b9ada0;
-  --color-text-muted: #877c72;
-  --color-border: rgba(255, 248, 238, 0.14);
-  --color-border-strong: rgba(255, 248, 238, 0.22);
-
   position: relative;
   display: flex;
   height: 100%;
-  min-height: 39rem;
+  min-height: 36rem;
   overflow: hidden;
-  padding: clamp(1.75rem, 4vw, 3rem);
+  padding: clamp(1.75rem, 3.6vw, 2.65rem);
   align-items: center;
   flex-direction: column;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 44%, var(--color-border-strong) 56%);
   border-radius: var(--radius-xl);
   background:
-    radial-gradient(circle at 50% 28%, rgba(159, 45, 38, 0.39), transparent 16rem),
-    radial-gradient(circle at 78% 86%, rgba(180, 151, 94, 0.11), transparent 14rem),
-    linear-gradient(145deg, #1d1916, #2b1d19 56%, #181512);
+    radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--color-gold-bright) 22%, transparent 78%), transparent 16rem),
+    radial-gradient(circle at 86% 88%, color-mix(in srgb, var(--color-accent) 7%, transparent 93%), transparent 14rem),
+    linear-gradient(160deg, var(--color-surface-strong) 0%, color-mix(in srgb, var(--color-bg-light) 74%, var(--color-bg) 26%) 100%);
   color: var(--color-text-primary);
   text-align: center;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    inset 0 0 0 1px rgba(216, 194, 143, 0.05);
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 0 0 8px transparent,
+    inset 0 0 0 9px color-mix(in srgb, var(--color-gold) 22%, transparent 78%);
 }
 
 .dailyCard::before,
 .dailyCard::after {
   content: '';
   position: absolute;
-  border: 1px solid rgba(216, 194, 143, 0.12);
+  border: 1px solid color-mix(in srgb, var(--color-gold) 24%, transparent 76%);
   border-radius: 50%;
   pointer-events: none;
 }
 
 .dailyCard::before {
-  top: 8.5rem;
-  width: 21rem;
-  height: 21rem;
+  top: 7.5rem;
+  width: 20rem;
+  height: 20rem;
 }
 
 .dailyCard::after {
-  top: 11rem;
-  width: 16rem;
-  height: 16rem;
+  top: 10rem;
+  width: 15rem;
+  height: 15rem;
 }
 
 .dailyCompass {
   position: absolute;
-  top: 7.65rem;
+  top: 6.65rem;
   left: 50%;
-  width: 23rem;
-  height: 23rem;
-  border: 1px dashed rgba(216, 194, 143, 0.09);
+  width: 22rem;
+  height: 22rem;
+  border: 1px dashed color-mix(in srgb, var(--color-gold) 24%, transparent 76%);
   border-radius: 50%;
   transform: translateX(-50%);
-  animation: dailyCompassDrift 28s linear infinite;
+  animation: dailyCompassDrift 30s linear infinite;
   pointer-events: none;
 }
 
 .dailyCompass span {
   position: absolute;
-  color: rgba(216, 194, 143, 0.25);
+  color: color-mix(in srgb, var(--color-metal) 52%, transparent 48%);
   font-family: var(--font-heading);
   font-size: 0.72rem;
 }
@@ -398,23 +473,27 @@
   margin: 0;
   color: var(--color-text-muted);
   font-family: var(--font-numeric);
-  font-size: 0.62rem;
+  font-size: 0.66rem;
   letter-spacing: 0.08em;
 }
 
 .dailyTop > span {
-  padding: 0.35rem 0.7rem;
-  border: 1px solid rgba(255, 248, 238, 0.12);
-  border-radius: 0.5rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 42%, transparent 58%);
+  border-radius: 0.45rem;
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent 92%);
+  color: var(--color-accent-dark);
+  font-family: var(--font-heading);
+  font-weight: 600;
 }
 
 .hexagramName {
   position: relative;
   z-index: 1;
-  margin: 2rem 0 1rem;
+  margin: 1.5rem 0 0.75rem;
   color: var(--color-text-primary);
   font-family: var(--font-display);
-  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  font-size: clamp(2.2rem, 3.8vw, 3.3rem);
   font-weight: 500;
   letter-spacing: 0.16em;
 }
@@ -423,18 +502,18 @@
   position: relative;
   z-index: 1;
   display: grid;
-  min-height: 12rem;
+  min-height: 11.5rem;
   place-items: center;
 }
 
 .hexagramStage::before {
   content: '';
   position: absolute;
-  width: 14rem;
-  height: 14rem;
-  border: 1px solid rgba(216, 194, 143, 0.08);
+  width: 13.5rem;
+  height: 13.5rem;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 26%, transparent 74%);
   border-radius: 50%;
-  box-shadow: 0 0 4rem rgba(159, 45, 38, 0.12);
+  box-shadow: 0 0 3.5rem color-mix(in srgb, var(--color-gold-bright) 28%, transparent 72%);
   animation: hexagramBreath 5.6s var(--ease-premium) infinite alternate;
 }
 
@@ -444,35 +523,36 @@
 }
 
 @keyframes hexagramBreath {
-  from { opacity: 0.45; transform: scale(0.94); }
-  to { opacity: 0.92; transform: scale(1.04); }
+  from { opacity: 0.5; transform: scale(0.95); }
+  to { opacity: 0.96; transform: scale(1.04); }
 }
 
 .judgment {
   position: relative;
   z-index: 1;
-  margin: 1rem 0 0.7rem;
-  color: var(--color-text-primary);
+  margin: 0.9rem 0 0.6rem;
+  color: var(--color-accent-dark);
   font-family: var(--font-heading);
-  font-size: 1rem;
+  font-size: 1.02rem;
+  font-weight: 600;
 }
 
 .image {
   position: relative;
   z-index: 1;
-  margin-bottom: 0.65rem;
+  margin-bottom: 0.55rem;
   color: var(--color-text-secondary);
   font-family: var(--font-heading);
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-style: italic;
 }
 
 .meaning {
   position: relative;
   z-index: 1;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.1rem;
   color: var(--color-text-muted);
-  font-size: 0.72rem;
+  font-size: 0.76rem;
 }
 
 .matrixSection {
@@ -503,9 +583,9 @@
 .sectionHead h2 {
   max-width: 42rem;
   font-family: var(--font-display);
-  font-size: clamp(2.6rem, 6vw, 5rem);
+  font-size: clamp(2.2rem, 4.4vw, 3.65rem);
   font-weight: 500;
-  line-height: 1.1;
+  line-height: 1.12;
 }
 
 .sectionHead > p {
@@ -518,14 +598,14 @@
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-auto-flow: dense;
-  gap: clamp(1rem, 2vw, 1.5rem);
+  gap: clamp(1rem, 2vw, 1.45rem);
 }
 
 .storyGrid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  margin-bottom: clamp(4rem, 8vw, 7rem);
-  gap: clamp(1rem, 2vw, 1.5rem);
+  margin-bottom: clamp(4rem, 8vw, 6.5rem);
+  gap: clamp(1rem, 2vw, 1.45rem);
 }
 
 .heroPanel,
@@ -533,7 +613,7 @@
 .triplePanel {
   position: relative;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--color-gold) 22%, var(--color-border) 78%);
+  border: 1px solid color-mix(in srgb, var(--color-gold) 36%, var(--color-border-strong) 64%);
   border-radius: var(--radius-xl);
   background: var(--color-surface-strong);
   box-shadow: var(--shadow-soft), var(--shadow-inset);
@@ -544,18 +624,18 @@
 .triplePanel::after {
   content: '';
   position: absolute;
-  inset: 0.85rem;
-  border: 1px solid color-mix(in srgb, var(--color-gold) 11%, transparent 89%);
-  border-radius: calc(var(--radius-xl) - 0.6rem);
+  inset: 0.72rem;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 22%, transparent 78%);
+  border-radius: calc(var(--radius-xl) - 0.5rem);
   pointer-events: none;
 }
 
 .heroPanel {
   grid-column: span 7;
-  min-height: 38rem;
-  padding: clamp(2rem, 5vw, 4rem);
+  min-height: 32rem;
+  padding: clamp(2rem, 4.5vw, 3.5rem);
   background:
-    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--color-metal) 18%, transparent 82%), transparent 20rem),
+    radial-gradient(circle at 96% 4%, color-mix(in srgb, var(--color-gold-bright) 20%, transparent 80%), transparent 18rem),
     var(--color-surface-strong);
 }
 
@@ -564,38 +644,39 @@
   max-width: 34rem;
   color: var(--color-text-primary);
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 5vw, 4.5rem);
+  font-size: clamp(2.1rem, 4vw, 3.35rem);
   font-weight: 500;
-  line-height: 1.08;
+  line-height: 1.1;
 }
 
 .panelIntro {
   max-width: 31rem;
-  margin: 1.25rem 0 2.25rem;
+  margin: 1rem 0 2rem;
   color: var(--color-text-secondary);
 }
 
 .panelRows {
   display: grid;
-  margin-bottom: 2.5rem;
-  border-top: 1px solid var(--color-border-strong);
+  margin-bottom: 2.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-gold) 34%, var(--color-border) 66%);
 }
 
 .panelRows span {
   display: grid;
   grid-template-columns: 2.6rem 1fr;
-  min-height: 3.4rem;
-  padding: 0.75rem 0;
+  min-height: 3.2rem;
+  padding: 0.7rem 0;
   align-items: center;
   border-bottom: 1px solid var(--color-border);
-  color: var(--color-text-secondary);
+  color: var(--color-text-primary);
   font-family: var(--font-heading);
 }
 
 .panelRows i {
-  color: var(--color-text-muted);
+  color: var(--color-accent);
   font-family: var(--font-numeric);
-  font-size: 0.62rem;
+  font-size: 0.68rem;
+  font-weight: 600;
   font-style: normal;
 }
 
@@ -607,33 +688,34 @@
 .appPanel {
   grid-column: span 5;
   display: flex;
-  min-height: 38rem;
+  min-height: 32rem;
   padding: clamp(2rem, 4vw, 3rem);
   justify-content: space-between;
   flex-direction: column;
+  border-color: rgba(223, 196, 136, 0.24);
   background:
-    radial-gradient(circle at 80% 10%, rgba(157, 48, 40, 0.18), transparent 17rem),
-    #2a2420;
-  color: #f4eadf;
+    radial-gradient(circle at 82% 10%, rgba(163, 38, 30, 0.28), transparent 18rem),
+    linear-gradient(148deg, #1b1411 0%, #261914 55%, #140f0d 100%);
+  color: #f6eee3;
 }
 
 .appCopy > span {
-  color: #d6a59e;
+  color: var(--color-gold-bright);
 }
 
 .appPanel h2 {
   max-width: 27rem;
   color: #fff8ee;
   font-family: var(--font-display);
-  font-size: clamp(2.2rem, 4.5vw, 3.9rem);
+  font-size: clamp(2rem, 3.8vw, 3.2rem);
   font-weight: 500;
-  line-height: 1.14;
+  line-height: 1.15;
 }
 
 .appPanel p {
   max-width: 27rem;
-  margin-top: 1.25rem;
-  color: #aa9e92;
+  margin-top: 1.1rem;
+  color: rgba(235, 224, 210, 0.72);
 }
 
 .appActions {
@@ -643,36 +725,46 @@
 }
 
 .appActions a:first-child {
-  border-color: #fff8ee;
-  background: #fff8ee;
-  color: #211d19;
+  border-color: rgba(255, 244, 218, 0.52);
+  background: linear-gradient(135deg, #e2c88d 0%, #bd964c 100%);
+  color: #1a120d;
+}
+
+.appActions a:first-child:hover {
+  background: linear-gradient(135deg, #ecd6a2 0%, #caa459 100%);
+  color: #140d09;
 }
 
 .appActions a:last-child {
-  border-color: rgba(255, 248, 238, 0.18);
-  background: rgba(255, 248, 238, 0.04);
-  color: #d0c4b8;
+  border-color: rgba(223, 196, 136, 0.28);
+  background: rgba(255, 248, 238, 0.06);
+  color: #efe2cf;
+}
+
+.appActions a:last-child:hover {
+  border-color: var(--color-gold-bright);
+  color: #ffffff;
 }
 
 .triplePanel {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(23rem, 0.78fr) auto;
-  padding: clamp(2rem, 5vw, 4rem);
+  padding: clamp(2rem, 4.5vw, 3.5rem);
   align-items: center;
-  gap: clamp(2rem, 5vw, 5rem);
+  gap: clamp(1.8rem, 4.5vw, 4.2rem);
 }
 
 .tripleCopy h2 {
   max-width: 37rem;
   font-family: var(--font-display);
-  font-size: clamp(2.2rem, 4.3vw, 4rem);
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
   font-weight: 500;
 }
 
 .tripleCopy p {
   max-width: 32rem;
-  margin: 1rem 0 0;
+  margin: 0.9rem 0 0;
   color: var(--color-text-secondary);
 }
 
@@ -685,10 +777,11 @@
 .tripleGrid span,
 .tripleGrid strong {
   display: grid;
-  min-height: 5rem;
-  padding: 0.8rem;
+  min-height: 4.8rem;
+  padding: 0.75rem;
   place-items: center;
   align-content: center;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 28%, var(--color-border) 72%);
   border-radius: var(--radius-md);
   background: var(--color-bg-light);
   color: var(--color-text-primary);
@@ -698,31 +791,34 @@
 }
 
 .tripleGrid small {
-  color: var(--color-text-muted);
+  color: var(--color-metal);
   font-family: var(--font-body);
-  font-size: 0.58rem;
-  font-weight: 400;
+  font-size: 0.6rem;
+  font-weight: 500;
 }
 
 .tripleGrid strong {
   grid-column: 1 / -1;
   min-height: 3rem;
-  background: var(--color-surface-muted);
-  color: var(--color-accent-dark);
+  border-color: rgba(223, 196, 136, 0.34);
+  background: linear-gradient(145deg, #251915, #19120f);
+  color: var(--color-gold-bright);
+  box-shadow: none;
 }
 
 .tripleLink {
   display: inline-flex;
   min-width: max-content;
   min-height: 3rem;
-  padding: 0 1rem 0 1.2rem;
+  padding: 0 1rem 0 1.25rem;
   align-items: center;
   gap: 0.75rem;
   border-radius: var(--radius-pill);
-  background: var(--color-accent);
+  background: linear-gradient(135deg, #b52d24, #871c16);
   color: #fff8ee;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 600;
+  box-shadow: 0 12px 28px rgba(163, 38, 30, 0.26);
 }
 
 .tripleLink span {
@@ -731,7 +827,7 @@
   height: 2rem;
   place-items: center;
   border-radius: 50%;
-  background: rgba(255, 248, 238, 0.12);
+  background: rgba(255, 248, 238, 0.16);
   transition: transform var(--duration-normal) var(--ease-premium);
 }
 
@@ -758,7 +854,7 @@
   .heroPanel,
   .appPanel {
     grid-column: 1 / -1;
-    min-height: 32rem;
+    min-height: 28rem;
   }
 
   .tripleLink {
@@ -769,13 +865,7 @@
 @media (max-width: 640px) {
   .productHero {
     gap: 1rem;
-    margin-bottom: 6rem;
-  }
-
-  .heroShell,
-  .dailySection {
-    padding: 0.35rem;
-    border-radius: calc(var(--radius-lg) + 0.35rem);
+    margin-bottom: 4.5rem;
   }
 
   .heroCopy,
@@ -785,21 +875,21 @@
   }
 
   .heroCopy {
-    padding: 3.4rem 1.35rem 2rem;
+    padding: 3.1rem 1.35rem 1.85rem;
   }
 
   .heroCopy::after {
-    inset: 0.7rem;
+    inset: 0.65rem;
   }
 
   .heroSeal {
-    top: 1.2rem;
-    right: 1.2rem;
+    top: 1.15rem;
+    right: 1.15rem;
     width: 2.75rem;
   }
 
   .heroCopy h1 {
-    font-size: clamp(3.25rem, 17vw, 4.75rem);
+    font-size: clamp(2.85rem, 15vw, 4.25rem);
   }
 
   .heroCopy h1 em {
@@ -822,19 +912,29 @@
     width: 100%;
   }
 
+  .fiveSystemsBar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .systemChip {
+    justify-content: center;
+    padding: 0.45rem 0.5rem;
+  }
+
   .dailyCard {
-    min-height: 35rem;
+    min-height: 32rem;
     padding: 1.5rem 1.25rem;
   }
 
   .dailyCompass {
-    top: 7rem;
-    width: 20rem;
-    height: 20rem;
+    top: 6.5rem;
+    width: 19rem;
+    height: 19rem;
   }
 
   .matrixSection {
-    margin-bottom: 6rem;
+    margin-bottom: 4.5rem;
   }
 
   .sectionHead {
@@ -842,7 +942,7 @@
   }
 
   .sectionHead h2 {
-    font-size: 3rem;
+    font-size: 2.35rem;
   }
 
   .cardGrid,
@@ -855,7 +955,7 @@
   .triplePanel {
     grid-column: 1;
     min-height: auto;
-    padding: 2rem 1.35rem;
+    padding: 1.85rem 1.35rem;
     border-radius: var(--radius-lg);
   }
 

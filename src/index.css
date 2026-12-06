@@ -9,32 +9,33 @@
 :root {
   color-scheme: light;
 
-  --color-bg: #e9dfd0;
-  --color-bg-light: #f8f1e5;
-  --color-bg-dark: #d8c9b5;
-  --color-surface: rgba(250, 245, 235, 0.87);
-  --color-surface-strong: #fcf7ed;
-  --color-surface-muted: #e4d7c6;
-  --color-text-primary: #211914;
-  --color-text-secondary: #6e6258;
-  --color-text-muted: #978b80;
-  --color-accent: #9f2d26;
-  --color-accent-light: #d6a09a;
-  --color-accent-dark: #641a16;
-  --color-metal: #a1844d;
-  --color-metal-soft: #d1bd91;
-  --color-gold: #b4975e;
-  --color-gold-bright: #d8c28f;
-  --color-lacquer: #251b17;
-  --color-cinnabar: #a7372f;
-  --color-jade: #49665b;
-  --color-border: rgba(65, 47, 35, 0.13);
-  --color-border-strong: rgba(65, 47, 35, 0.22);
-  --color-shadow: rgba(72, 49, 34, 0.1);
+  --color-bg: #f1e9dc;
+  --color-bg-light: #faf5ec;
+  --color-bg-dark: #dfd2be;
+  --color-surface: rgba(255, 252, 246, 0.9);
+  --color-surface-strong: #fffdf8;
+  --color-surface-muted: #ebe1d1;
+  --color-text-primary: #1a130f;
+  --color-text-secondary: #62564c;
+  --color-text-muted: #8f8276;
+  --color-accent: #a3261e;
+  --color-accent-light: #d79c95;
+  --color-accent-dark: #681712;
+  --color-metal: #9e7e40;
+  --color-metal-soft: #d5be8a;
+  --color-gold: #b59049;
+  --color-gold-bright: #dfc488;
+  --color-lacquer: #191310;
+  --color-lacquer-soft: #281b16;
+  --color-cinnabar: #ad2f26;
+  --color-jade: #405f54;
+  --color-border: rgba(54, 38, 26, 0.12);
+  --color-border-strong: rgba(54, 38, 26, 0.22);
+  --color-shadow: rgba(52, 34, 22, 0.11);
 
-  --font-display: "STKaiti", "KaiTi", "Kaiti SC", "FangSong", serif;
-  --font-heading: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
-  --font-body: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-display: "STKaiti", "Kaiti SC", "KaiTi", "FangSong", "Songti SC", serif;
+  --font-heading: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  --font-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --font-numeric: "SFMono-Regular", "Cascadia Mono", "Microsoft YaHei", monospace;
 
   --space-2xs: 0.25rem;
@@ -49,18 +50,18 @@
 
   --radius-xs: 0.5rem;
   --radius-sm: 0.75rem;
-  --radius-md: 1.1rem;
-  --radius-lg: 1.65rem;
-  --radius-xl: 2.25rem;
+  --radius-md: 1.05rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 2rem;
   --radius-pill: 999px;
 
-  --shadow-soft: 0 24px 72px rgba(72, 49, 34, 0.11);
-  --shadow-float: 0 34px 100px rgba(72, 49, 34, 0.17);
-  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --shadow-soft: 0 20px 58px rgba(48, 31, 20, 0.1);
+  --shadow-float: 0 32px 86px rgba(48, 31, 20, 0.16);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.85);
   --ease-premium: cubic-bezier(0.32, 0.72, 0, 1);
   --duration-fast: 220ms;
-  --duration-normal: 520ms;
-  --duration-slow: 820ms;
+  --duration-normal: 480ms;
+  --duration-slow: 780ms;
 
   --max-width: 1320px;
   --content-width: 860px;

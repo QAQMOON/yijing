@@ -2,18 +2,31 @@
   position: relative;
   display: block;
   min-width: 0;
-  padding: 0.42rem;
-  border: 1px solid color-mix(in srgb, var(--color-border-strong) 74%, white 26%);
-  border-radius: calc(var(--radius-xl) + 0.42rem);
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--color-gold-bright) 9%, transparent 91%), transparent 35% 75%, color-mix(in srgb, var(--color-accent) 6%, transparent 94%)),
-    color-mix(in srgb, var(--color-text-primary) 4.5%, transparent 95.5%);
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 36%, var(--color-border-strong) 64%);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-strong);
   color: var(--color-text-primary);
-  box-shadow: 0 18px 56px color-mix(in srgb, var(--color-shadow) 72%, transparent 28%);
+  box-shadow: 0 14px 40px rgba(48, 31, 20, 0.08);
+  overflow: hidden;
   transition:
     border-color var(--duration-normal) var(--ease-premium),
     box-shadow var(--duration-normal) var(--ease-premium),
     transform var(--duration-normal) var(--ease-premium);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 3;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-gold-bright), var(--color-accent));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .card[data-variant='wide'] {
@@ -40,43 +53,37 @@
 .core {
   position: relative;
   display: flex;
-  min-height: 18.5rem;
+  min-height: 17rem;
   height: 100%;
   overflow: hidden;
-  padding: clamp(1.45rem, 3.2vw, 2.35rem);
+  padding: clamp(1.5rem, 3vw, 2.25rem);
   flex-direction: column;
   border-radius: var(--radius-xl);
   background:
-    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--color-accent) 10%, transparent 90%), transparent 14rem),
-    radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--color-gold) 9%, transparent 91%), transparent 13rem),
-    linear-gradient(160deg, var(--color-surface-strong) 0%, color-mix(in srgb, var(--color-bg-light) 84%, var(--color-bg) 16%) 100%);
-  box-shadow: var(--shadow-inset);
+    radial-gradient(circle at 96% 4%, color-mix(in srgb, var(--color-gold-bright) 18%, transparent 82%), transparent 14rem),
+    radial-gradient(circle at 4% 96%, color-mix(in srgb, var(--color-accent) 6%, transparent 94%), transparent 12rem),
+    linear-gradient(165deg, var(--color-surface-strong) 0%, color-mix(in srgb, var(--color-bg-light) 70%, var(--color-bg) 30%) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 
 .core::before {
   content: '';
   position: absolute;
-  top: 1.35rem;
-  right: 1.35rem;
-  width: 4.5rem;
-  height: 4.5rem;
-  border: 1px solid color-mix(in srgb, var(--color-metal) 20%, transparent 80%);
-  border-radius: 50%;
-  opacity: 0.65;
-  transform: scale(0.85);
-  transition:
-    opacity var(--duration-normal) var(--ease-premium),
-    transform var(--duration-slow) var(--ease-premium);
+  inset: 0.62rem;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 22%, transparent 78%);
+  border-radius: calc(var(--radius-xl) - 0.45rem);
+  pointer-events: none;
+  transition: border-color var(--duration-normal) var(--ease-premium);
 }
 
 .core::after {
   content: attr(data-symbol);
   position: absolute;
   right: -0.04em;
-  bottom: -0.2em;
-  color: color-mix(in srgb, var(--color-accent) 4.8%, transparent 95.2%);
+  bottom: -0.22em;
+  color: color-mix(in srgb, var(--color-gold) 8.5%, transparent 91.5%);
   font-family: var(--font-display);
-  font-size: clamp(9rem, 18vw, 15rem);
+  font-size: clamp(8.5rem, 16vw, 13.5rem);
   line-height: 1;
   pointer-events: none;
   transition:
@@ -85,10 +92,14 @@
 }
 
 .card:hover {
-  border-color: color-mix(in srgb, var(--color-accent) 34%, var(--color-border-strong) 66%);
+  border-color: color-mix(in srgb, var(--color-accent) 44%, var(--color-gold) 56%);
   color: var(--color-text-primary);
   box-shadow: var(--shadow-float);
-  transform: translateY(-0.4rem);
+  transform: translateY(-0.38rem);
+}
+
+.card:hover::before {
+  transform: scaleX(1);
 }
 
 .card:active {
@@ -96,13 +107,12 @@
 }
 
 .card:hover .core::before {
-  opacity: 1;
-  transform: scale(1.16);
+  border-color: color-mix(in srgb, var(--color-gold) 44%, transparent 56%);
 }
 
 .card:hover .core::after {
-  color: color-mix(in srgb, var(--color-accent) 7.5%, transparent 92.5%);
-  transform: translate(-0.12rem, -0.12rem) scale(1.025);
+  color: color-mix(in srgb, var(--color-accent) 10%, transparent 90%);
+  transform: translate(-0.14rem, -0.14rem) scale(1.03);
 }
 
 .cardTop {
@@ -116,43 +126,45 @@
 
 .icon {
   display: inline-grid;
-  width: 3.2rem;
-  height: 3.2rem;
+  width: 3.1rem;
+  height: 3.1rem;
   place-items: center;
-  border: 1px solid rgba(255, 248, 238, 0.18);
-  border-radius: 0.62rem;
-  background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.1), transparent 48%),
-    var(--color-text-primary);
+  border: 1px solid rgba(255, 248, 238, 0.36);
+  border-radius: 0.56rem;
+  background: linear-gradient(150deg, #b52d24 0%, #861c16 100%);
   color: #fff8ee;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 12px 30px color-mix(in srgb, var(--color-text-primary) 15%, transparent 85%);
+    inset 0 0 0 2px rgba(255, 248, 238, 0.18),
+    0 10px 24px rgba(163, 38, 30, 0.24);
   font-family: var(--font-display);
-  font-size: 1.4rem;
+  font-size: 1.38rem;
   line-height: 1;
   transform: rotate(-2deg);
-  transition: transform var(--duration-normal) var(--ease-premium), background-color var(--duration-fast) var(--ease-premium);
+  transition:
+    transform var(--duration-normal) var(--ease-premium),
+    box-shadow var(--duration-normal) var(--ease-premium),
+    background-color var(--duration-fast) var(--ease-premium);
 }
 
 .card:hover .icon {
-  background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.14), transparent 48%),
-    var(--color-accent);
-  transform: rotate(0deg) scale(1.05);
+  transform: rotate(0deg) scale(1.06);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 248, 238, 0.28),
+    0 14px 30px rgba(163, 38, 30, 0.36);
 }
 
 .meta {
   position: relative;
   z-index: 1;
-  padding: 0.36rem 0.68rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.55rem;
-  background: color-mix(in srgb, var(--color-surface) 82%, transparent 18%);
+  padding: 0.32rem 0.72rem;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 42%, transparent 58%);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-gold-bright) 14%, var(--color-surface-strong) 86%);
   color: var(--color-accent-dark);
-  font-family: var(--font-numeric);
-  font-size: 0.64rem;
-  letter-spacing: 0.06em;
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
 }
 
 .copy {
@@ -160,16 +172,16 @@
   z-index: 1;
   max-width: 34rem;
   margin-top: auto;
-  padding-top: 3.5rem;
+  padding-top: 2.6rem;
 }
 
 .title {
-  margin-bottom: 0.65rem;
+  margin-bottom: 0.55rem;
   color: var(--color-text-primary);
   font-family: var(--font-display);
-  font-size: clamp(1.55rem, 2.5vw, 2.25rem);
+  font-size: clamp(1.55rem, 2.4vw, 2.15rem);
   font-weight: 500;
-  letter-spacing: 0.045em;
+  letter-spacing: 0.05em;
 }
 
 .desc {
@@ -177,46 +189,46 @@
   margin: 0;
   color: var(--color-text-secondary);
   font-size: 0.88rem;
-  line-height: 1.82;
+  line-height: 1.8;
 }
 
 .tags {
   position: relative;
   z-index: 1;
   display: flex;
-  margin-top: 1.35rem;
+  margin-top: 1.15rem;
   flex-wrap: wrap;
   gap: 0.45rem;
 }
 
 .tags span {
   color: var(--color-text-muted);
-  font-size: 0.69rem;
+  font-size: 0.72rem;
 }
 
 .tags span + span::before {
   content: '·';
   margin-right: 0.45rem;
-  color: var(--color-metal);
+  color: var(--color-gold);
 }
 
 .arrow {
   position: absolute;
-  right: 1.6rem;
-  bottom: 1.6rem;
+  right: 1.5rem;
+  bottom: 1.5rem;
   z-index: 2;
   display: inline-grid;
-  width: 3rem;
-  height: 3rem;
+  width: 2.75rem;
+  height: 2.75rem;
   place-items: center;
-  border-radius: 0.65rem;
-  background: var(--color-surface-muted);
+  border: 1px solid color-mix(in srgb, var(--color-gold) 36%, var(--color-border) 64%);
+  border-radius: 50%;
+  background: var(--color-bg-light);
   color: var(--color-accent-dark);
-  opacity: 0.82;
   transition:
     background-color var(--duration-fast) var(--ease-premium),
+    border-color var(--duration-fast) var(--ease-premium),
     color var(--duration-fast) var(--ease-premium),
-    opacity var(--duration-fast) var(--ease-premium),
     transform var(--duration-normal) var(--ease-premium);
 }
 
@@ -225,10 +237,10 @@
 }
 
 .card:hover .arrow {
-  background: var(--color-accent);
-  color: #fff8ee;
-  opacity: 1;
-  transform: translate(0.15rem, -0.15rem) scale(1.05);
+  border-color: var(--color-lacquer);
+  background: var(--color-lacquer);
+  color: var(--color-gold-bright);
+  transform: translate(0.15rem, -0.15rem) scale(1.06);
 }
 
 @media (max-width: 980px) {

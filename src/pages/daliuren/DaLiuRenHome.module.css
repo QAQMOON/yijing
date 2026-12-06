@@ -47,16 +47,38 @@
   .btn, .btnOutline { width: 100%; }
 }
 
-/* Keep the framed learning page and restore breathing room around its input. */
-.page { padding: 1.8rem 2.4rem; border-radius: var(--radius-xl); }
-.title { font-size: clamp(3.5rem, 6vw, 4.6rem); }
-.subtitle { margin-top: 0.4rem; margin-bottom: 0.8rem; }
-.divider { margin-bottom: 0.95rem; }
+/* Keep the framed learning page and elevate with imperial rice-paper & lacquer-gold craft. */
+.page {
+  padding: 1.8rem 2.4rem;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 40%, var(--color-border-strong) 60%);
+  border-radius: var(--radius-xl);
+  background:
+    linear-gradient(90deg, transparent, var(--color-gold) 28%, var(--color-accent) 50%, var(--color-gold) 72%, transparent) top / 100% 3px no-repeat,
+    radial-gradient(circle at 96% 4%, color-mix(in srgb, var(--color-gold-bright) 16%, transparent 84%), transparent 16rem),
+    var(--color-surface-strong);
+}
+.title { font-size: clamp(3.3rem, 5.6vw, 4.5rem); }
+.subtitle { margin-top: 0.4rem; margin-bottom: 0.75rem; color: var(--color-metal); }
+.divider { margin-bottom: 0.9rem; background: linear-gradient(90deg, transparent, var(--color-gold), transparent); }
 .desc { margin-bottom: 0.9rem; font-size: 0.94rem; line-height: 1.65; }
-.panel { margin-bottom: 0.85rem; gap: 0.7rem; }
+.panel { margin-bottom: 0.85rem; gap: 0.7rem; border-color: color-mix(in srgb, var(--color-gold) 30%, var(--color-border-strong) 70%); background: color-mix(in srgb, var(--color-bg-light) 75%, var(--color-bg) 25%); }
 .timeRow input { min-height: 2.7rem; padding-block: 0.45rem; }
 .btn, .btnOutline { min-height: 2.85rem; padding-block: 0.5rem; }
-.notice { margin-top: 0.6rem; padding: 0.65rem 0.95rem; }
+.btn {
+  border: 1px solid rgba(223, 196, 136, 0.42);
+  background: linear-gradient(145deg, #271a15, #17100d);
+  color: #fcf5e8;
+  box-shadow: 0 10px 24px rgba(25, 18, 15, 0.2);
+}
+.btn:hover {
+  border-color: var(--color-accent);
+  background: linear-gradient(145deg, #b52d24, #871c16);
+  box-shadow: 0 12px 28px rgba(163, 38, 30, 0.28);
+  transform: translateY(-2px);
+}
+.btnOutline { border-color: color-mix(in srgb, var(--color-gold) 44%, var(--color-border-strong) 56%); }
+.btnOutline:hover { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-gold-bright) 16%, var(--color-surface-strong) 84%); transform: translateY(-1px); }
+.notice { margin-top: 0.6rem; padding: 0.65rem 0.95rem; border-left-color: var(--color-gold); }
 .notice p { font-size: 0.84rem; line-height: 1.5; }
 
 @media (max-width: 720px) {
