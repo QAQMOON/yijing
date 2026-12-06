@@ -569,13 +569,13 @@
 /* Result pages should feel like instruments, not dashboards. */
 .page { max-width: 1140px; }
 .backLink { display: inline-flex; min-height: 2.4rem; padding: 0 0.9rem; align-items: center; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-surface-strong) 72%, transparent 28%); }
-.topInfo { position: relative; overflow: hidden; display: grid; gap: 0; padding: clamp(0.9rem, 2vw, 1.4rem); border: 0; border-radius: var(--radius-xl); background: var(--color-text-primary); box-shadow: var(--shadow-float); }
-.topInfo::after { content: '命'; position: absolute; right: -0.07em; bottom: -0.38em; color: rgba(255,255,255,0.035); font-family: var(--font-display); font-size: clamp(15rem, 34vw, 27rem); line-height: 1; transform: rotate(-8deg); }
-.calculationDetails .infoLine { position: relative; z-index: 1; min-height: 2.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.35rem 0; border-bottom: 1px solid rgba(255,255,255,0.1); color: rgba(247,242,233,0.58); }
+.topInfo { position: relative; overflow: hidden; display: grid; gap: 0; padding: clamp(0.9rem, 2vw, 1.4rem); border: 1px solid var(--color-border-strong); border-radius: var(--radius-xl); background: var(--color-surface-strong); box-shadow: var(--shadow-soft), var(--shadow-inset); }
+.topInfo::after { content: '命'; position: absolute; right: -0.07em; bottom: -0.38em; color: color-mix(in srgb, var(--color-metal) 6%, transparent 94%); font-family: var(--font-display); font-size: clamp(15rem, 34vw, 27rem); line-height: 1; transform: rotate(-8deg); pointer-events: none; }
+.calculationDetails .infoLine { position: relative; z-index: 1; min-height: 2.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.35rem 0; border-bottom: 1px solid var(--color-border); color: var(--color-text-secondary); }
 .calculationDetails .infoLine:last-child { border-bottom: 0; }
-.calculationDetails .infoLine > span { flex: 0 0 4.5rem; color: var(--color-metal-soft); letter-spacing: 0.1em; }
-.calculationDetails .infoLine strong { color: var(--color-bg-light); font-size: 0.9rem; font-weight: 500; }
-.calculationDetails .infoLine small { color: rgba(247,242,233,0.6); font-size: 0.82rem; }
+.calculationDetails .infoLine > span { flex: 0 0 4.5rem; color: var(--color-accent-dark); font-family: var(--font-heading); font-weight: 600; letter-spacing: 0.08em; }
+.calculationDetails .infoLine strong { color: var(--color-text-primary); font-size: 0.9rem; font-weight: 600; }
+.calculationDetails .infoLine small { color: var(--color-text-muted); font-size: 0.82rem; }
 
 .stewardPanel { padding: 0.85rem 1rem; border-color: var(--color-border-strong); border-radius: var(--radius-lg); background: var(--color-surface-strong); box-shadow: var(--shadow-soft), var(--shadow-inset); }
 .stewardHead { align-items: center; }
@@ -609,7 +609,7 @@
 .luckChars strong { font-family: var(--font-display); font-size: 1.8rem; font-weight: 500; }
 .flowYearPanel { padding-top: 2rem; }
 .flowColumn { border-color: var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface-strong); }
-.flowColumnHead { background: var(--color-text-primary); color: var(--color-bg-light); }
+.flowColumnHead { background: color-mix(in srgb, var(--color-bg) 56%, var(--color-surface-strong) 44%); color: var(--color-accent-dark); border-bottom: 1px solid var(--color-border); }
 .flowItem { border-bottom-color: var(--color-border); }
 .shenShaList { padding: 1.5rem; border-color: var(--color-border-strong); border-radius: var(--radius-lg); background: var(--color-surface-strong); box-shadow: var(--shadow-soft), var(--shadow-inset); }
 .shenShaRow { padding: 0.8rem 0; border-bottom: 1px solid var(--color-border); }
