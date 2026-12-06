@@ -83,9 +83,11 @@ export default function QiMenHome() {
       </p>
 
       <form className={styles.panel} onSubmit={submit}>
+        <div className={styles.panelTitle}>奇门遁甲起局信息</div>
+
         <div className={styles.timeLine}>
-          <span className={styles.rowLabel}>公历</span>
-          <label><select value={form.year} onChange={(event) => update('year', event.target.value)}>{range(defaults.year - 5, defaults.year + 5).map((year) => <option key={year} value={year}>{year}</option>)}</select> 年</label>
+          <span className={styles.rowLabel}>公历时间</span>
+          <label><select className={styles.yearSelect} value={form.year} onChange={(event) => update('year', event.target.value)}>{range(defaults.year - 5, defaults.year + 5).map((year) => <option key={year} value={year}>{year}</option>)}</select> 年</label>
           <label><select value={form.month} onChange={(event) => update('month', event.target.value)}>{range(1, 12).map((month) => <option key={month} value={month}>{month}</option>)}</select> 月</label>
           <label><select value={form.day} onChange={(event) => update('day', event.target.value)}>{dayOptions.map((day) => <option key={day} value={day}>{day}</option>)}</select> 日</label>
           <label><select value={form.hour} onChange={(event) => update('hour', event.target.value)}>{range(0, 23).map((hour) => <option key={hour} value={hour}>{hour}</option>)}</select> 时</label>

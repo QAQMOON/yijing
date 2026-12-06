@@ -463,6 +463,7 @@
 .timeRow { grid-template-columns: 84px repeat(5, minmax(0, max-content)); gap: 0.55rem; }
 .timeRow label { gap: 0.25rem; font-size: 0.84rem; }
 .timeRow select { width: 62px; padding-inline: 0.4rem; }
+.timeRow label:first-of-type select { width: 82px; }
 .methodRow { grid-template-columns: 84px 1fr; gap: 0.55rem; }
 .radioGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; }
 .radioItem { min-height: 2.15rem; gap: 0.3rem; padding: 0.3rem 0.5rem; font-size: 0.8rem; }

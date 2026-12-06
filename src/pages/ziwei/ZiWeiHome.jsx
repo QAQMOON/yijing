@@ -86,64 +86,99 @@ export default function ZiWeiHome() {
         description="易解紫微斗数工具支持阳历或农历生日、男女命、天盘地盘人盘与闰月修正，生成十二宫星曜排盘。"
         path="/ziwei"
       />
-      <h1 className={styles.title}>紫微斗数</h1>
-      <p className={styles.subtitle}>十二宫垣 · 星曜四化</p>
-      <div className={styles.divider} />
-      <p className={styles.desc}>
-        紫微斗数以出生年月日时安命身十二宫，布紫微天府诸星，参四化、大限、流年。
-        此处以开源排盘库为算法底座，输出适合检阅的命盘格局。
-      </p>
+      <section className={styles.hero}>
+        <h1 className={styles.title}>紫微斗数</h1>
+        <p className={styles.subtitle}>十二宫垣 · 星曜四化</p>
+        <div className={styles.divider} />
+        <p className={styles.desc}>
+          紫微斗数以出生年月日时安命身十二宫，布紫微天府诸星，参四化、大限、流年。
+          此处以开源排盘库为算法底座，输出适合检阅的命盘格局。
+        </p>
+      </section>
 
       <form className={styles.panel} onSubmit={submit}>
-        <div className={styles.optionGrid}>
+        <div className={styles.panelTitle}>紫微排盘信息</div>
+
+        <div className={styles.methodRow}>
+          <span className={styles.rowLabel}>历法与性别</span>
+          <div className={styles.radioGrid}>
+            <label className={styles.radioItem}>
+              <input type="radio" name="calendar" value="solar" checked={form.calendar === 'solar'} onChange={(event) => update('calendar', event.target.value)} />
+              <span>阳历生日</span>
+            </label>
+            <label className={styles.radioItem}>
+              <input type="radio" name="calendar" value="lunar" checked={form.calendar === 'lunar'} onChange={(event) => update('calendar', event.target.value)} />
+              <span>农历生日</span>
+            </label>
+            <label className={styles.radioItem}>
+              <input type="radio" name="gender" value="male" checked={form.gender === 'male'} onChange={(event) => update('gender', event.target.value)} />
+              <span>男命</span>
+            </label>
+            <label className={styles.radioItem}>
+              <input type="radio" name="gender" value="female" checked={form.gender === 'female'} onChange={(event) => update('gender', event.target.value)} />
+              <span>女命</span>
+            </label>
+          </div>
+        </div>
+
+        <div className={styles.timeRow}>
+          <span className={styles.rowLabel}>{form.calendar === 'lunar' ? '农历时间' : '阳历时间'}</span>
           <label>
-            <input type="radio" name="calendar" value="solar" checked={form.calendar === 'solar'} onChange={(event) => update('calendar', event.target.value)} />
-            阳历生日
+            <select className={styles.yearSelect} value={form.year} onChange={(event) => update('year', event.target.value)}>
+              {range(defaults.year - 90, defaults.year + 5).map((year) => <option key={year} value={year}>{year}</option>)}
+            </select>
+            年
           </label>
           <label>
-            <input type="radio" name="calendar" value="lunar" checked={form.calendar === 'lunar'} onChange={(event) => update('calendar', event.target.value)} />
-            农历生日
+            <select value={form.month} onChange={(event) => update('month', event.target.value)}>
+              {range(1, 12).map((month) => <option key={month} value={month}>{month}</option>)}
+            </select>
+            月
           </label>
           <label>
-            <input type="radio" name="gender" value="male" checked={form.gender === 'male'} onChange={(event) => update('gender', event.target.value)} />
-            男命
+            <select value={form.day} onChange={(event) => update('day', event.target.value)}>
+              {dayOptions.map((day) => <option key={day} value={day}>{day}</option>)}
+            </select>
+            日
           </label>
           <label>
-            <input type="radio" name="gender" value="female" checked={form.gender === 'female'} onChange={(event) => update('gender', event.target.value)} />
-            女命
+            <select value={form.hour} onChange={(event) => update('hour', event.target.value)}>
+              {range(0, 23).map((hour) => <option key={hour} value={hour}>{hour}</option>)}
+            </select>
+            时
+          </label>
+          <label>
+            <select value={form.minute} onChange={(event) => update('minute', event.target.value)}>
+              {range(0, 59).map((minute) => <option key={minute} value={minute}>{minute}</option>)}
+            </select>
+            分
           </label>
         </div>
 
-        <div className={styles.timeLine}>
-          <span className={styles.rowLabel}>{form.calendar === 'lunar' ? '农历' : '阳历'} · 北京时间 UTC+8</span>
-          <label><select value={form.year} onChange={(event) => update('year', event.target.value)}>{range(defaults.year - 90, defaults.year + 5).map((year) => <option key={year} value={year}>{year}</option>)}</select> 年</label>
-          <label><select value={form.month} onChange={(event) => update('month', event.target.value)}>{range(1, 12).map((month) => <option key={month} value={month}>{month}</option>)}</select> 月</label>
-          <label><select value={form.day} onChange={(event) => update('day', event.target.value)}>{dayOptions.map((day) => <option key={day} value={day}>{day}</option>)}</select> 日</label>
-          <label><select value={form.hour} onChange={(event) => update('hour', event.target.value)}>{range(0, 23).map((hour) => <option key={hour} value={hour}>{hour}</option>)}</select> 时</label>
-          <label><select value={form.minute} onChange={(event) => update('minute', event.target.value)}>{range(0, 59).map((minute) => <option key={minute} value={minute}>{minute}</option>)}</select> 分</label>
-        </div>
-
-        <div className={styles.optionGrid}>
-          <label>
-            <input type="radio" name="astroType" value="heaven" checked={form.astroType === 'heaven'} onChange={(event) => update('astroType', event.target.value)} />
-            天盘
-          </label>
-          <label>
-            <input type="radio" name="astroType" value="earth" checked={form.astroType === 'earth'} onChange={(event) => update('astroType', event.target.value)} />
-            地盘
-          </label>
-          <label>
-            <input type="radio" name="astroType" value="human" checked={form.astroType === 'human'} onChange={(event) => update('astroType', event.target.value)} />
-            人盘
-          </label>
-          <label className={hasLeapMonth ? '' : styles.disabled}>
-            <input type="checkbox" checked={form.calendar === 'lunar' && form.isLeapMonth} disabled={!hasLeapMonth} onChange={(event) => update('isLeapMonth', event.target.checked)} />
-            闰月
-          </label>
-          <label>
-            <input type="checkbox" checked={form.fixLeap} onChange={(event) => update('fixLeap', event.target.checked)} />
-            闰月修正
-          </label>
+        <div className={styles.methodRow}>
+          <span className={styles.rowLabel}>盘式与闰月</span>
+          <div className={styles.radioGrid}>
+            <label className={styles.radioItem}>
+              <input type="radio" name="astroType" value="heaven" checked={form.astroType === 'heaven'} onChange={(event) => update('astroType', event.target.value)} />
+              <span>天盘</span>
+            </label>
+            <label className={styles.radioItem}>
+              <input type="radio" name="astroType" value="earth" checked={form.astroType === 'earth'} onChange={(event) => update('astroType', event.target.value)} />
+              <span>地盘</span>
+            </label>
+            <label className={styles.radioItem}>
+              <input type="radio" name="astroType" value="human" checked={form.astroType === 'human'} onChange={(event) => update('astroType', event.target.value)} />
+              <span>人盘</span>
+            </label>
+            <label className={`${styles.radioItem} ${hasLeapMonth ? '' : styles.disabled}`}>
+              <input type="checkbox" checked={form.calendar === 'lunar' && form.isLeapMonth} disabled={!hasLeapMonth} onChange={(event) => update('isLeapMonth', event.target.checked)} />
+              <span>闰月</span>
+            </label>
+            <label className={styles.radioItem}>
+              <input type="checkbox" checked={form.fixLeap} onChange={(event) => update('fixLeap', event.target.checked)} />
+              <span>闰月修正</span>
+            </label>
+          </div>
         </div>
 
         <div className={styles.actions}>
