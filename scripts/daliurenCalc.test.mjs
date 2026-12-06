@@ -49,6 +49,19 @@ assert.equal(bieZe.transmissionMethod, '别责');
 assert.deepEqual(bieZe.transmissions, ['丑', '巳', '巳']);
 assert.equal(bieZe.traditionalMethodVerified, false);
 
+// 己卯日伏吟：初传卯、中传子（卯刑子），因与初传互刑，末传取子冲午
+const fuYinMutualClash = calculateDaLiuRen(parseChinaWallDateTime('2026-01-05T02:00'));
+assert.equal(fuYinMutualClash.transmissionMethod, '伏吟·自信');
+assert.deepEqual(fuYinMutualClash.transmissions, ['卯', '子', '午']);
+
+const baZhuan = calculateDaLiuRen(parseChinaWallDateTime('2026-02-02T02:00'));
+assert.equal(baZhuan.transmissionMethod, '八专');
+assert.deepEqual(baZhuan.transmissions, ['卯', '午', '午']);
+
+const maoXing = calculateDaLiuRen(parseChinaWallDateTime('2026-01-03T08:00'));
+assert.equal(maoXing.transmissionMethod, '昴星');
+assert.deepEqual(maoXing.transmissions, ['子', '辰', '戌']);
+
 for (const [hour, expected] of [[0, '子'], [1, '丑'], [2, '丑'], [23, '子']]) {
   const chart = calculateDaLiuRen(parseChinaWallDateTime(`2026-01-21T${String(hour).padStart(2, '0')}:00`));
   assert.equal(chart.hourBranch, expected, `${hour}:00 should map to ${expected}时`);

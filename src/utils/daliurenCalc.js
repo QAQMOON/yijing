@@ -155,6 +155,10 @@ function nextHeaven(heavenPlate, branch) {
   return heavenPlate[BRANCHES.indexOf(branch)];
 }
 
+function oppositeBranch(branch) {
+  return BRANCHES[(BRANCHES.indexOf(branch) + 6) % 12];
+}
+
 function punishOrFallback(branch, fallback) {
   const punished = PUNISHMENT[branch];
   return punished === branch ? fallback : punished;
@@ -199,10 +203,16 @@ function selectPrimary(lessons, dayPillar, heavenPlate) {
   }
 
   if (pattern === '伏吟') {
-    const first = direct?.first || (YANG_STEMS.has(dayPillar.stem) ? dayUpper : branchUpper);
-    const middle = punishOrFallback(first, branchUpper);
-    const last = punishOrFallback(middle, dayUpper);
-    return { transmissions: [first, middle, last], method: `伏吟${direct ? `·${direct.method}` : YANG_STEMS.has(dayPillar.stem) ? '·自任' : '·自信'}`, exactTraditionalMethod: false, relations };
+    const isYang = YANG_STEMS.has(dayPillar.stem);
+    const first = direct?.first || (isYang ? dayUpper : branchUpper);
+    const middleFallback = isYang ? branchUpper : dayUpper;
+    const middle = punishOrFallback(first, middleFallback);
+    const punishedLast = PUNISHMENT[middle];
+    // 传统伏吟：中传自刑或与初传互刑（如子卯互刑）时，末传取中传对冲
+    const last = (punishedLast === middle || punishedLast === first)
+      ? oppositeBranch(middle)
+      : punishedLast;
+    return { transmissions: [first, middle, last], method: `伏吟${direct ? `·${direct.method}` : isYang ? '·自任' : '·自信'}`, exactTraditionalMethod: false, relations };
   }
   if (direct) {
     const middle = nextHeaven(heavenPlate, direct.first);
