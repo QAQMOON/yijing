@@ -819,16 +819,16 @@
 .breadcrumb { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 0.5rem; margin: 0; }
 .chartHeading { margin: 0; font-family: var(--font-display); font-size: clamp(1.7rem, 3vw, 2.35rem); font-weight: 500; letter-spacing: 0.06em; }
 .breadcrumb a, .link { display: inline-flex; min-height: 2.35rem; padding: 0 0.85rem; align-items: center; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-surface-strong) 72%, transparent 28%); }
-.topInfoBox { margin-bottom: 0.9rem; padding: 0.7rem 1rem; border: 0; border-radius: var(--radius-lg); background: var(--color-text-primary); box-shadow: var(--shadow-soft); }
-.infoRow { min-height: 0; gap: 4px 0.75rem; padding: 0.3rem 0; border-bottom-color: rgba(255,255,255,0.1); color: rgba(247,242,233,0.58); font-size: 0.82rem; line-height: 1.45; }
-.infoRow strong { color: var(--color-bg-light); }
-.infoLabel { color: var(--color-metal-soft); letter-spacing: 0.08em; }
+.topInfoBox { margin-bottom: 0.9rem; padding: 0.7rem 1rem; border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg); background: var(--color-surface-strong); box-shadow: var(--shadow-soft), var(--shadow-inset); }
+.infoRow { min-height: 0; gap: 4px 0.75rem; padding: 0.3rem 0; border-bottom-color: var(--color-border); color: var(--color-text-secondary); font-size: 0.82rem; line-height: 1.45; }
+.infoRow strong { color: var(--color-text-primary); }
+.infoLabel { color: var(--color-accent-dark); letter-spacing: 0.08em; }
 
 .hero { margin-bottom: 1.5rem; }
-.paipanFrame { position: relative; overflow: visible; padding: clamp(0.75rem, 1.5vw, 1.1rem); border-color: var(--color-border-strong); border-radius: var(--radius-lg); background: var(--color-text-primary); box-shadow: var(--shadow-soft); }
-.paipanFrame::before { content: ''; position: absolute; inset: 0.55rem; border: 1px solid rgba(255,255,255,0.1); border-radius: calc(var(--radius-xl) - 0.35rem); pointer-events: none; }
-.hexPair { position: relative; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; margin-bottom: 0.7rem; }
-.hexCard { position: relative; min-height: 0; padding: 0.8rem; border-color: rgba(255,255,255,0.12); border-radius: var(--radius-md); background: var(--color-surface-strong); box-shadow: var(--shadow-inset); }
+.paipanFrame { position: relative; overflow: visible; padding: clamp(0.75rem, 1.5vw, 1.1rem); border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg); background: linear-gradient(150deg, var(--color-surface-strong), color-mix(in srgb, var(--color-bg-dark) 26%, var(--color-surface-strong) 74%)); box-shadow: var(--shadow-soft), var(--shadow-inset); }
+.paipanFrame::before { content: ''; position: absolute; inset: 0.55rem; border: 1px solid color-mix(in srgb, var(--color-metal) 22%, transparent 78%); border-radius: calc(var(--radius-lg) - 0.3rem); pointer-events: none; }
+.hexPair { position: relative; z-index: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; margin-bottom: 0.7rem; }
+.hexCard { position: relative; min-height: 0; padding: 0.8rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-strong); box-shadow: 0 6px 18px color-mix(in srgb, var(--color-shadow) 50%, transparent 50%), var(--shadow-inset); }
 .hexCard::after { content: '卦'; position: absolute; right: -0.1em; bottom: -0.3em; color: color-mix(in srgb, var(--color-accent) 4%, transparent 96%); font-family: var(--font-display); font-size: 6rem; line-height: 1; pointer-events: none; }
 .hexCard > * { position: relative; z-index: 1; }
 .hexTitle { flex-wrap: wrap; font-family: var(--font-display); font-size: 1.2rem; font-weight: 500; line-height: 1.3; }
@@ -848,9 +848,10 @@
 .classicBlock > * { position: relative; z-index: 1; }
 .classicBlock h3 { font-family: var(--font-display); font-size: 1.4rem; font-weight: 500; }
 
-.najiaCard { max-width: 100%; border-color: var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface-strong); box-shadow: var(--shadow-soft); scrollbar-color: var(--color-metal) color-mix(in srgb, var(--color-bg-dark) 55%, transparent 45%); }
-.najiaTitle { padding: 0.45rem 0.8rem; color: var(--color-bg-light); background: var(--color-text-primary); font-family: var(--font-display); font-size: 1.05rem; font-weight: 500; }
+.najiaCard { position: relative; z-index: 1; max-width: 100%; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-strong); box-shadow: 0 6px 18px color-mix(in srgb, var(--color-shadow) 45%, transparent 55%); scrollbar-color: var(--color-metal) color-mix(in srgb, var(--color-bg-dark) 55%, transparent 45%); }
+.najiaTitle { padding: 0.45rem 0.8rem; color: var(--color-accent-dark); background: color-mix(in srgb, var(--color-bg) 52%, var(--color-surface-strong) 48%); border-bottom: 1px solid var(--color-border); font-family: var(--font-display); font-size: 1.05rem; font-weight: 500; }
 .najiaTable { font-size: 0.82rem; }
+.najiaTable th { background: linear-gradient(180deg, color-mix(in srgb, var(--color-metal) 88%, #c7a048 12%), var(--color-metal)); }
 .najiaTable th, .najiaTable td { padding: 0.42rem 0.55rem; }
 .najiaTable th, .najiaTable td { border-bottom-color: var(--color-border); }
 .najiaMoving td { background: color-mix(in srgb, var(--color-accent) 7%, var(--color-surface-strong) 93%); }
