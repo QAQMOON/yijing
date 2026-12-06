@@ -9,7 +9,7 @@
 - 六爻起卦、六十四卦查询、纳甲排盘与电脑解卦
 - 八字排盘、四柱十神、大运流年、神煞展示与真太阳时校准
 - 紫微斗数十二宫命盘
-- 大六壬天地人三盘、四课三传展示
+- 大六壬学习版天地盘、十二天将、四课与部分三传取法演示
 - 奇门遁甲九宫排盘
 - 本地卦历记录、导入与导出
 - Supabase 邮箱验证码登录、云端积分余额、积分流水和套餐页
@@ -27,7 +27,7 @@
 4. 商业化基础闭环：Supabase Auth、云端 profile、积分账本、云端报告历史、服务端扣费。
 5. 正式支付：接微信支付、支付宝或 Stripe 回调，订单支付成功后发放积分。
 
-更详细的路线见 [docs/product-roadmap.md](docs/product-roadmap.md)。
+更详细的路线见 [docs/product-roadmap.md](docs/product-roadmap.md)。最近一次代码接续、验证结果和待办见 [2026-12-06 接续记录](docs/project-status-2026-12-06.md)。
 
 ## 技术栈
 
@@ -64,6 +64,8 @@ npm run test:e2e
 
 复制 `.env.example` 并在本地或 Vercel 中配置实际值。DeepSeek 密钥只能放在服务端环境变量中，不要使用 `VITE_` 前缀暴露到浏览器。
 
+本地开发会把白名单内的服务端环境变量加载给 API，已有 shell 环境变量优先。修改这些配置后请完整退出并重启 `npm run dev`。`npm run preview` 只预览静态构建，不提供上述本地 API。
+
 AI 解读需要在 Vercel 项目环境变量中配置：
 
 ```text
@@ -83,7 +85,7 @@ SUPABASE_URL
 SUPABASE_SERVICE_ROLE_KEY
 ```
 
-上线前必须按顺序应用 Supabase migrations：`0001_accounts_credits_reports.sql`、`0002_commercial_mvp_rpc.sql`、`0003_ai_report_idempotency.sql`、`0004_shared_account_queries.sql`。当前不接真实微信、支付宝或 Stripe 支付；`/pricing` 只保留套餐说明和后续支付入口。
+上线前必须按顺序应用 Supabase migrations：`0001_accounts_credits_reports.sql`、`0002_commercial_mvp_rpc.sql`、`0003_ai_report_idempotency.sql`、`0004_shared_account_queries.sql`、`0005_fix_report_idempotency_column_ambiguity.sql`。当前不接真实微信、支付宝或 Stripe 支付；`/pricing` 只保留套餐说明和后续支付入口。
 
 积分余额使用数据库聚合查询；报告历史采用基于创建时间和报告 ID 的游标分页；AI 短时与日限流由数据库 RPC 跨服务实例原子执行。
 

@@ -47,6 +47,7 @@ supabase/migrations/0001_accounts_credits_reports.sql
 supabase/migrations/0002_commercial_mvp_rpc.sql
 supabase/migrations/0003_ai_report_idempotency.sql
 supabase/migrations/0004_shared_account_queries.sql
+supabase/migrations/0005_fix_report_idempotency_column_ambiguity.sql
 ```
 
 发布前检查：

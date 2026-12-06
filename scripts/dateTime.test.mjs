@@ -33,4 +33,38 @@ assert.equal(
   '2024-04-04T12:00',
 );
 
+for (const query of [
+  'y=2024&m=2&d=30&h=12',
+  'y=2024&m=2&d=29&h=abc',
+  'y=2024&m=2&d=29&h=24',
+  'y=2024&m=2&d=29&h=12&min=60',
+  'y=2024&m=2&d=29&h=',
+  'y=2024&m=2',
+  'm=2&d=29',
+  'h=12',
+  'dt=',
+  'dt=&y=2024&m=2&d=29',
+]) {
+  assert.equal(Number.isNaN(dateFromSearchParams(new URLSearchParams(query)).getTime()), true, `invalid date parameters: ${query}`);
+}
+
+assert.equal(
+  formatChinaWallDateTime(dateFromSearchParams(new URLSearchParams('y=2024&m=2&d=29&h=23&min=59'))),
+  '2024-02-29T23:59',
+);
+assert.equal(
+  formatChinaWallDateTime(dateFromSearchParams(new URLSearchParams('y=2024&m=2&d=29'))),
+  '2024-02-29T00:00',
+  'legacy date-only links retain their midnight default',
+);
+assert.equal(
+  formatChinaWallDateTime(dateFromSearchParams(new URLSearchParams('y=2024&m=2&d=29&h=12'))),
+  '2024-02-29T12:00',
+);
+for (const query of ['', 'mode=now', 'lines=111111&source=random']) {
+  const before = Date.now();
+  const actual = dateFromSearchParams(new URLSearchParams(query)).getTime();
+  assert.ok(actual >= before && actual <= Date.now(), `missing date parameters use current time: ${query}`);
+}
+
 console.log('China Standard Time parsing tests passed');

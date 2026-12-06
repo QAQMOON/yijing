@@ -75,19 +75,19 @@ export function parseLocalDateTime(value) {
 }
 
 export function dateFromSearchParams(params) {
-  const dateTime = params.get('dt');
-  if (dateTime) return parseChinaWallDateTime(dateTime);
+  if (params.has('dt')) return parseChinaWallDateTime(params.get('dt'));
 
-  const year = Number(params.get('y'));
-  const month = Number(params.get('m'));
-  const day = Number(params.get('d'));
-  const hour = Number(params.get('h'));
-  const minute = Number(params.get('min') || 0);
+  const legacyKeys = ['y', 'm', 'd', 'h', 'min'];
+  if (!legacyKeys.some((key) => params.has(key))) return new Date();
 
-  if (!year || !month || !day || Number.isNaN(hour)) return new Date();
+  const parts = legacyKeys.map((key) => params.get(key));
+  // Legacy date-only links use midnight; explicitly empty or invalid fields are errors.
+  const values = parts.map((value, index) => value === null && index >= 3 ? '0' : value);
+  if (values.some((value) => value === null || !/^\d+$/.test(value))) return new Date(Number.NaN);
+
+  const [year, month, day, hour, minute] = values.map(Number);
   const value = `${String(year).padStart(4, '0')}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}`;
-  const parsed = parseChinaWallDateTime(value);
-  return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+  return parseChinaWallDateTime(value);
 }
 
 export function formatDateTimeCN(date) {

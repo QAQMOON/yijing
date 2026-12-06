@@ -13,7 +13,7 @@ function createRequest(pathname) {
 
 async function invoke(plugin, pathname) {
   let middleware;
-  plugin.configureServer({
+  await plugin.configureServer({
     middlewares: {
       use(handler) {
         middleware = handler;
@@ -97,7 +97,7 @@ try {
   originalRequest.body = JSON.stringify({ domain: 'invalid' });
   const configuredDeepseek = localApiPlugin({ deepseekApiKey: 'test-server-only-key' });
   let localMiddleware;
-  configuredDeepseek.configureServer({ middlewares: { use(handler) { localMiddleware = handler; } } });
+  await configuredDeepseek.configureServer({ middlewares: { use(handler) { localMiddleware = handler; } } });
   let localResponse = null;
   const deepseekResponse = {
     statusCode: 200,
@@ -118,3 +118,5 @@ try {
 }
 
 console.log('local API proxy tests passed');
+
+await import('./localEnv.test.mjs');

@@ -46,6 +46,11 @@
   padding-top: clamp(1rem, 2vw, 1.5rem);
 }
 
+.compactChartMain {
+  padding-top: clamp(0.4rem, 0.8vw, 0.6rem);
+  padding-bottom: 1rem;
+}
+
 .ziweiResultMain {
   padding-top: 0.35rem;
 }
@@ -79,6 +84,11 @@
 
   .chartResultMain {
     padding-top: 1rem;
+  }
+
+  .compactChartMain {
+    padding-top: 0.65rem;
+    padding-bottom: calc(var(--space-2xl) + env(safe-area-inset-bottom));
   }
 
   .ziweiResultMain {

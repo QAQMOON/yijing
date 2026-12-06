@@ -124,3 +124,35 @@
   .metaGrid div:nth-child(odd) { border-right: 1px solid var(--color-border); }
   .plateContainer { width: 300px; height: 300px; }
 }
+
+/* Preserve the compass as the focal display and remove only its spare outer padding. */
+.page { max-width: 980px; }
+.back { min-height: 2.15rem; margin-bottom: 0.45rem; }
+.title { font-size: clamp(3rem, 4.7vw, 3.8rem); margin-bottom: 0.22rem; }
+.subtitle { margin: 0.25rem 0; font-size: 0.82rem; line-height: 1.45; }
+.divider { margin-bottom: 0.7rem; }
+.metaGrid { max-width: 50rem; margin-bottom: 0.7rem; }
+.metaGrid div { min-height: 3.7rem; padding: 0.35rem 0.6rem; }
+.metaGrid strong { font-size: 1.08rem; }
+.plateContainer { width: min(25rem, 68vh, 80vw); height: min(25rem, 68vh, 80vw); margin-bottom: 0.55rem; }
+.plateContainer::before { inset: -0.7rem; }
+.legend { gap: 0.5rem; margin-bottom: 0.65rem; }
+.legendItem { padding: 0.28rem 0.65rem; font-size: 0.78rem; }
+.lessonGrid { max-width: 50rem; gap: 0.55rem; margin-bottom: 0.7rem; }
+.lessonCard { min-height: 5.1rem; padding: 0.45rem 0.65rem; }
+.lessonCard strong { font-size: 1.5rem; }
+.infoCard { padding: 0.75rem 1rem; }
+.infoCard h3 { margin-bottom: 0.25rem; font-size: 1.12rem; }
+.infoCard p { font-size: 0.8rem; line-height: 1.5; }
+
+@media (max-width: 760px) {
+  .plateContainer { width: min(22rem, 66vw); height: min(22rem, 66vw); }
+}
+
+@media (max-width: 480px) {
+  .plateContainer { width: min(19.5rem, 86vw); height: min(19.5rem, 86vw); }
+  .generalRing { padding: 25px; }
+  .earthRing { padding: 47px; }
+  .legend { flex-direction: row; flex-wrap: wrap; }
+  .metaGrid div { min-height: 2.7rem; }
+}

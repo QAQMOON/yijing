@@ -1,4 +1,5 @@
 .page { max-width: 980px; margin: 0 auto; }
+.page > .backLink { margin-bottom: 0.35rem; }
 .backLink { display: inline-block; color: var(--color-text-secondary); font-size: 0.9rem; margin-bottom: var(--space-xl); }
 .error { color: var(--color-text-secondary); padding: var(--space-3xl); text-align: center; }
 .back { color: var(--color-accent-dark); display: block; text-align: center; }

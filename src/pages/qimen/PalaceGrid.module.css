@@ -160,3 +160,50 @@
   .palaceName { font-size: 1rem; }
   .mainLine { font-size: 0.78rem; }
 }
+
+/* Keep the nine-palace board prominent with Ziwei-like card spacing and a shorter info panel. */
+.page { max-width: 1160px; }
+.back { min-height: 2.15rem; margin-bottom: 0.45rem; }
+.title { font-size: clamp(3rem, 5vw, 4.1rem); margin-bottom: 0.3rem; }
+.subtitle { margin-bottom: 0.55rem; font-size: 0.9rem; }
+.divider { margin-bottom: 0.7rem; }
+.metaPanel { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem 0.9rem; margin-bottom: 0.75rem; padding: 0.7rem 0.95rem; border-radius: var(--radius-xl); }
+.chartStage { display: grid; grid-template-columns: minmax(19rem, 0.95fr) minmax(31rem, 1.35fr); gap: 0.85rem; align-items: center; max-width: 1080px; margin: 0 auto 0.75rem; }
+.chartStage .metaPanel { grid-template-columns: 1fr; gap: 0.1rem; margin: 0; padding: 0.75rem 0.9rem; }
+.metaRow { min-height: 2.55rem; grid-template-columns: 3.4rem minmax(0, 1fr); gap: 0.4rem; padding: 0.32rem 0; }
+.metaRow > span, .metaRow strong, .metaRow div { font-size: 0.8rem; }
+.metaRow div { gap: 0.2rem 0.5rem; }
+.grid { gap: 2px; width: 100%; max-width: 680px; margin: 0 auto; padding: 0.55rem; border-radius: var(--radius-xl); }
+.palace { min-height: 0; aspect-ratio: 1.22; padding: 0.55rem 0.7rem; }
+.palaceHeader { margin-bottom: 0.3rem; padding-bottom: 0.3rem; }
+.palaceName { font-size: 1.15rem; }
+.mainLine { font-size: 0.9rem; }
+.stem { font-size: 1.02rem; }
+.palaceBody { gap: 0; }
+.detailRow { font-size: 0.72rem; }
+
+@media (max-width: 760px) {
+  .chartStage { grid-template-columns: 1fr; gap: 0.65rem; }
+  .metaPanel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .palace { aspect-ratio: 1.05; }
+}
+
+@media (max-width: 560px) {
+  .title { font-size: 2.35rem; }
+  .metaPanel { gap: 0.1rem 0.5rem; padding: 0.4rem 0.55rem; }
+  .metaRow { grid-template-columns: 1fr; gap: 0.1rem; }
+  .palace { min-height: 0; aspect-ratio: 0.92; padding: 0.3rem; }
+  .palaceNum { font-size: 0.62rem; }
+  .mainLine { gap: 0.15rem; font-size: 0.68rem; }
+  .detailRow { font-size: 0.59rem; }
+}
+
+@media (min-width: 761px) {
+  .metaPanel { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .chartStage .metaPanel { grid-template-columns: 1fr; }
+  .grid { max-width: 550px; }
+  .palace { aspect-ratio: 1.12; padding: 0.42rem; }
+  .palaceName { font-size: 1.12rem; }
+  .mainLine { font-size: 0.86rem; }
+  .detailRow { font-size: 0.68rem; }
+}

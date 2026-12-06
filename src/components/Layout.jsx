@@ -22,8 +22,16 @@ export default function Layout({ children }) {
   const { pathname } = useLocation();
   const mainRef = useRef(null);
   const isZiweiResult = pathname === '/ziwei/chart';
+  const isCompactChartRoute = pathname === '/liuyao'
+    || pathname === '/daliuren'
+    || pathname === '/qimen'
+    || pathname === '/daliuren/display'
+    || pathname === '/qimen/display'
+    || pathname.startsWith('/liuyao/reading/');
   const isChartResult = pathname === '/bazi/result'
     || isZiweiResult
+    || pathname === '/daliuren/display'
+    || pathname === '/qimen/display'
     || pathname.startsWith('/liuyao/reading/');
 
   useEffect(() => {
@@ -31,6 +39,7 @@ export default function Layout({ children }) {
     if (!root || typeof IntersectionObserver === 'undefined') return undefined;
 
     const observed = new WeakSet();
+    const skipInitialReveal = root.classList.contains(styles.compactChartMain);
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -50,6 +59,10 @@ export default function Layout({ children }) {
         if (semanticParent && root.contains(semanticParent)) return;
         if (observed.has(element)) return;
         observed.add(element);
+        if (skipInitialReveal) {
+          element.dataset.reveal = 'visible';
+          return;
+        }
         element.dataset.reveal = 'pending';
         observer.observe(element);
       });
@@ -76,7 +89,7 @@ export default function Layout({ children }) {
       <main
         id="main-content"
         ref={mainRef}
-        className={`${styles.main} ${isChartResult ? styles.chartResultMain : ''} ${isZiweiResult ? styles.ziweiResultMain : ''}`}
+        className={`${styles.main} ${isChartResult ? styles.chartResultMain : ''} ${isCompactChartRoute ? styles.compactChartMain : ''} ${isZiweiResult ? styles.ziweiResultMain : ''}`}
       >
         {children}
       </main>

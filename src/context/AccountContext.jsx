@@ -36,13 +36,23 @@ export function AccountProvider({ children }) {
   const [authMessage, setAuthMessage] = useState('');
   const [authError, setAuthError] = useState('');
   const sessionRef = useRef(null);
+  const sessionRevision = useRef(0);
+  const refreshVersion = useRef(0);
 
   const commitSession = useCallback((nextSession) => {
+    sessionRevision.current += 1;
+    refreshVersion.current += 1;
+    if (sessionRef.current?.user?.id !== nextSession?.user?.id || !nextSession) {
+      setAccount(null);
+    }
     sessionRef.current = nextSession;
     setSession(nextSession);
   }, []);
 
   const refreshAccount = useCallback(async (nextSession = sessionRef.current) => {
+    const version = ++refreshVersion.current;
+    const isCurrent = () => version === refreshVersion.current
+      && nextSession?.access_token === sessionRef.current?.access_token;
     if (!isSupabaseConfigured || !nextSession) {
       setAccount(null);
       setStatus('ready');
@@ -50,47 +60,50 @@ export function AccountProvider({ children }) {
     }
 
     setStatus('loading');
-    const nextAccount = await fetchAccount(nextSession);
-    setAccount(nextAccount);
-    setStatus('ready');
-    return nextAccount;
+    setAuthError('');
+    try {
+      const nextAccount = await fetchAccount(nextSession);
+      if (!isCurrent()) return null;
+      setAccount(nextAccount);
+      return nextAccount;
+    } catch (error) {
+      if (!isCurrent()) return null;
+      setAuthError(error.message || '账户数据读取失败');
+      throw error;
+    } finally {
+      if (isCurrent()) setStatus('ready');
+    }
   }, []);
 
   useEffect(() => {
     if (!isSupabaseConfigured) return undefined;
 
     let active = true;
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (!active) return;
+    const initialRevision = sessionRevision.current;
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active || sessionRevision.current !== initialRevision) return;
+      if (error) throw error;
       const nextSession = data.session || null;
       commitSession(nextSession);
-      try {
-        await refreshAccount(nextSession);
-      } catch (error) {
-        if (!active) return;
-        setAuthError(error.message || '账户数据读取失败');
-        setAccount(null);
-        setStatus('ready');
-      }
+      // refreshAccount owns the visible error and loading state.
+      void refreshAccount(nextSession).catch(() => {});
+    }).catch((error) => {
+      if (!active || sessionRevision.current !== initialRevision) return;
+      setAuthError(error.message || '登录状态读取失败');
+      setStatus('ready');
     });
 
-    const { data: subscription } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
+    const { data: subscription } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!active) return;
       commitSession(nextSession);
       setAuthMessage('');
       setAuthError('');
-      try {
-        await refreshAccount(nextSession);
-      } catch (error) {
-        if (!active) return;
-        setAuthError(error.message || '账户数据读取失败');
-        setAccount(null);
-        setStatus('ready');
-      }
+      void refreshAccount(nextSession).catch(() => {});
     });
 
     return () => {
       active = false;
+      refreshVersion.current += 1;
       subscription.subscription.unsubscribe();
     };
   }, [commitSession, refreshAccount]);
@@ -124,7 +137,10 @@ export function AccountProvider({ children }) {
   const signOut = useCallback(async () => {
     setAuthMessage('');
     setAuthError('');
-    if (isSupabaseConfigured) await supabase.auth.signOut();
+    if (isSupabaseConfigured) {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+    }
     commitSession(null);
     setAccount(null);
     setStatus('ready');

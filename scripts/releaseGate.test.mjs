@@ -53,10 +53,30 @@ assert.ok(!e2eSmoke.includes('test.skip'), 'local E2E smoke tests should not con
 assert.ok(e2eSmoke.includes('setupSignedInCommercialMocks'), 'local E2E should cover signed-in commercial flows with route mocks');
 assert.ok(e2eSmoke.includes('reports history loads older pages'), 'local E2E should verify report pagination');
 assert.ok(e2eSmoke.includes('loads older pages without dropping existing reports'), 'local E2E should retain report pages');
+assert.ok(e2eSmoke.includes('Da Liu Ren result shows the selected transmission method and learning scope'), 'local E2E should verify Da Liu Ren scope disclosure');
 
 const packageJson = read('package.json');
-for (const expected of ['reportsApi.test.mjs', 'deletedReportReplay.test.mjs', 'supabaseQueries.test.mjs', 'logRedaction.test.mjs', '"smoke:prod": "node scripts/smoke-check.mjs"']) {
+for (const expected of ['reportsApi.test.mjs', 'deletedReportReplay.test.mjs', 'supabaseQueries.test.mjs', 'daliurenCalc.test.mjs', 'logRedaction.test.mjs', '"smoke:prod": "node scripts/smoke-check.mjs"']) {
   assert.ok(packageJson.includes(expected), `package scripts should include ${expected}`);
+}
+
+const migrationDocs = [
+  'README.md',
+  'docs/deployment-checklist.md',
+  'docs/product-roadmap.md',
+  'docs/production-smoke-test.md',
+];
+for (const file of migrationDocs) {
+  assert.ok(read(file).includes('0005_fix_report_idempotency_column_ambiguity.sql'), `${file} should list the newest migration`);
+}
+
+const idempotencyMigration = read('supabase/migrations/0005_fix_report_idempotency_column_ambiguity.sql');
+assert.ok(idempotencyMigration.includes('ledger.balance_after'), 'idempotent retry must qualify the ledger balance column');
+assert.ok(idempotencyMigration.includes('    return;\n  end if;'), 'idempotent retry must return before creating another report or charge');
+
+const daliurenTests = read('scripts/daliurenCalc.test.mjs');
+for (const expected of ['甲辰', '涉害', 'midTermBefore', 'midTermAfter', 'traditionalMethodVerified']) {
+  assert.ok(daliurenTests.includes(expected), `Da Liu Ren tests should cover ${expected}`);
 }
 
 const accountApi = read('api/_supabase.js');

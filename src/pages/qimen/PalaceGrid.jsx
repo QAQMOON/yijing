@@ -27,7 +27,7 @@ export default function PalaceGrid() {
   const chart = calculateQiMen(date);
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-chart-result>
       <Seo
         title="奇门九宫排盘结果 · 易解"
         description="查看易解奇门遁甲九宫结果，包括阴阳遁、局数、值符值使、八门、九星、八神、三奇六仪与旬空节气。"
@@ -39,62 +39,64 @@ export default function PalaceGrid() {
       <p className={styles.subtitle}>{chart.direction}{chart.ju}局 · {chart.yuan} · {chart.dutyStar}值符 / {chart.dutyDoor}值使</p>
       <div className={styles.divider} />
 
-      <section className={styles.metaPanel} aria-label="奇门排盘信息">
-        <MetaRow label="算法">
-          <strong>{chart.method}</strong>
-          <span>按公历时间起局，局数与转盘布盘采用当前简化规则。</span>
-        </MetaRow>
-        <MetaRow label="时间">
-          <strong>{formatDateTimeCN(date)}（北京时间 UTC+8）</strong>
-        </MetaRow>
-        <MetaRow label="农历">
-          <strong>{chart.lunarText}</strong>
-        </MetaRow>
-        <MetaRow label="干支">
-          <strong>{chart.pillars.year.full}</strong>
-          <strong>{chart.pillars.month.full}</strong>
-          <strong>{chart.pillars.day.full}</strong>
-          <strong>{chart.pillars.hour.full}</strong>
-        </MetaRow>
-        <MetaRow label="旬空">
-          <strong>{chart.xun.voidBranches}</strong>
-          <span>{chart.xun.head}旬首为{chart.xun.chiefStem}</span>
-        </MetaRow>
-        <MetaRow label="节气">
-          <span>上一节气：{chart.termText.previous}</span>
-          <span>下一节气：{chart.termText.next}</span>
-        </MetaRow>
-        <MetaRow label="局盘">
-          <strong>{chart.termName}{chart.yuan}</strong>
-          <strong>{chart.direction}{chart.ju}局</strong>
-          <span>值符{chart.dutyStar}落{chart.dutyTarget}宫</span>
-          <span>值使{chart.dutyDoor}落{chart.dutyTarget}宫</span>
-        </MetaRow>
-      </section>
+      <div className={styles.chartStage}>
+        <section className={styles.metaPanel} aria-label="奇门排盘信息">
+          <MetaRow label="算法">
+            <strong>{chart.method}</strong>
+            <span>按公历时间起局，局数与转盘布盘采用当前简化规则。</span>
+          </MetaRow>
+          <MetaRow label="时间">
+            <strong>{formatDateTimeCN(date)}（北京时间 UTC+8）</strong>
+          </MetaRow>
+          <MetaRow label="农历">
+            <strong>{chart.lunarText}</strong>
+          </MetaRow>
+          <MetaRow label="干支">
+            <strong>{chart.pillars.year.full}</strong>
+            <strong>{chart.pillars.month.full}</strong>
+            <strong>{chart.pillars.day.full}</strong>
+            <strong>{chart.pillars.hour.full}</strong>
+          </MetaRow>
+          <MetaRow label="旬空">
+            <strong>{chart.xun.voidBranches}</strong>
+            <span>{chart.xun.head}旬首为{chart.xun.chiefStem}</span>
+          </MetaRow>
+          <MetaRow label="节气">
+            <span>上一节气：{chart.termText.previous}</span>
+            <span>下一节气：{chart.termText.next}</span>
+          </MetaRow>
+          <MetaRow label="局盘">
+            <strong>{chart.termName}{chart.yuan}</strong>
+            <strong>{chart.direction}{chart.ju}局</strong>
+            <span>值符{chart.dutyStar}落{chart.dutyTarget}宫</span>
+            <span>值使{chart.dutyDoor}落{chart.dutyTarget}宫</span>
+          </MetaRow>
+        </section>
 
-      <div className={styles.grid}>
-        {chart.palaces.map((palace) => (
-          <div key={palace.pos} className={`${styles.palace} ${palace.pos === 5 ? styles.center : ''}`}>
-            <div className={styles.palaceHeader}>
-              <span className={styles.palaceName}>{palace.name}{palace.pos === 5 ? '宫' : ''}</span>
-              <span className={styles.palaceNum}>{palace.pos} · {palace.direction}</span>
-            </div>
-            <div className={styles.palaceBody}>
-              <div className={styles.mainLine}>
-                <strong>{palace.god || '无'}</strong>
-                <strong>{palace.star || '无'}</strong>
+        <div className={styles.grid} role="img" aria-label="奇门遁甲九宫盘">
+          {chart.palaces.map((palace) => (
+            <div key={palace.pos} className={`${styles.palace} ${palace.pos === 5 ? styles.center : ''}`}>
+              <div className={styles.palaceHeader}>
+                <span className={styles.palaceName}>{palace.name}{palace.pos === 5 ? '宫' : ''}</span>
+                <span className={styles.palaceNum}>{palace.pos} · {palace.direction}</span>
               </div>
-              <div className={styles.mainLine}>
-                <span>{palace.door || '无'}</span>
-                <span className={styles.stem}>{palace.stem || '无'}</span>
+              <div className={styles.palaceBody}>
+                <div className={styles.mainLine}>
+                  <strong>{palace.god || '无'}</strong>
+                  <strong>{palace.star || '无'}</strong>
+                </div>
+                <div className={styles.mainLine}>
+                  <span>{palace.door || '无'}</span>
+                  <span className={styles.stem}>{palace.stem || '无'}</span>
+                </div>
+                <div className={styles.detailRow}><span>神</span><b>{palace.god || '无'}</b></div>
+                <div className={styles.detailRow}><span>门</span><b>{palace.door || '无'}</b></div>
+                <div className={styles.detailRow}><span>星</span><b>{palace.star || '无'}</b></div>
+                <div className={styles.detailRow}><span>仪</span><b>{palace.stem || '无'}</b></div>
               </div>
-              <div className={styles.detailRow}><span>神</span><b>{palace.god || '无'}</b></div>
-              <div className={styles.detailRow}><span>门</span><b>{palace.door || '无'}</b></div>
-              <div className={styles.detailRow}><span>星</span><b>{palace.star || '无'}</b></div>
-              <div className={styles.detailRow}><span>仪</span><b>{palace.stem || '无'}</b></div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );

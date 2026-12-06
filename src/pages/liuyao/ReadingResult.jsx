@@ -524,7 +524,7 @@ export default function ReadingResult() {
         </div>
       </section>
 
-      <section className={styles.hero} aria-label="六爻排盘">
+      <section className={styles.hero} aria-label="六爻排盘图与纳甲">
         <div className={styles.paipanFrame}>
           <div className={styles.hexPair}>
             <div className={styles.hexCard}>

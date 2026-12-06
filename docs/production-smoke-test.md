@@ -6,7 +6,7 @@
 
 - GitHub Actions `CI` 已通过。
 - Vercel 已配置 Production 环境变量，且 `SUPABASE_SERVICE_ROLE_KEY`、`DEEPSEEK_API_KEY` 没有 `VITE_` 前缀。
-- Supabase migrations 已按顺序应用：`0001_accounts_credits_reports.sql` -> `0002_commercial_mvp_rpc.sql` -> `0003_ai_report_idempotency.sql` -> `0004_shared_account_queries.sql`。
+- Supabase migrations 已按顺序应用：`0001_accounts_credits_reports.sql` -> `0002_commercial_mvp_rpc.sql` -> `0003_ai_report_idempotency.sql` -> `0004_shared_account_queries.sql` -> `0005_fix_report_idempotency_column_ambiguity.sql`。
 - 测试账号有可消耗积分；新账号默认应初始化 8 积分。
 
 ## 2. 自动公开冒烟

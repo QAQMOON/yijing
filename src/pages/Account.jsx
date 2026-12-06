@@ -83,7 +83,17 @@ function LoginPanel() {
 }
 
 function AccountPanel() {
-  const { account, refreshAccount, signOut, status } = useAccount();
+  const { account, authError, refreshAccount, signOut, status } = useAccount();
+  const [actionError, setActionError] = useState('');
+
+  const runAction = async (action) => {
+    setActionError('');
+    try {
+      await action();
+    } catch (error) {
+      setActionError(error.message || '账户操作失败，请重试');
+    }
+  };
 
   return (
     <div className={styles.accountGrid}>
@@ -95,10 +105,11 @@ function AccountPanel() {
           <span>可用积分</span>
           <strong>{account.credits}</strong>
         </div>
+        {(actionError || authError) && <p className={styles.error} role="alert">{actionError || authError}</p>}
         <div className={styles.summaryActions}>
           <Link className={styles.primaryButton} to="/pricing">查看套餐</Link>
-          <button className={styles.secondaryButton} type="button" onClick={() => refreshAccount()} disabled={status === 'loading'}>刷新账户</button>
-          <button className={styles.secondaryButton} type="button" onClick={signOut}>退出登录</button>
+          <button className={styles.secondaryButton} type="button" onClick={() => runAction(refreshAccount)} disabled={status === 'loading'}>刷新账户</button>
+          <button className={styles.secondaryButton} type="button" onClick={() => runAction(signOut)}>退出登录</button>
         </div>
       </section>
 

@@ -1,9 +1,5 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
-import liuyaoReadingHandler from './api/liuyao-reading.js'
-import deepseekReadingHandler from './api/deepseek-reading.js'
-import accountHandler from './api/account.js'
-import reportsHandler from './api/reports.js'
 
 function sendJson(res, status, payload) {
   res.statusCode = status
@@ -63,7 +59,18 @@ export function localApiPlugin({ proxyTarget = '', deepseekApiKey = process.env.
 
   return {
     name: 'local-api',
-    configureServer(server) {
+    async configureServer(server) {
+      // Import after the dev config loads .env so module-level limits use it too.
+      const [liuyao, deepseek, account, reports] = await Promise.all([
+        import('./api/liuyao-reading.js'),
+        import('./api/deepseek-reading.js'),
+        import('./api/account.js'),
+        import('./api/reports.js'),
+      ])
+      const liuyaoReadingHandler = liuyao.default
+      const deepseekReadingHandler = deepseek.default
+      const accountHandler = account.default
+      const reportsHandler = reports.default
       if (upstream) {
         console.warn(`[local-api] Explicit upstream proxy enabled for /api/metaphysics and /api/deepseek-reading -> ${upstream}`)
       }
@@ -136,8 +143,21 @@ export function localApiPlugin({ proxyTarget = '', deepseekApiKey = process.env.
 }
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), '')
+  if (command === 'serve') {
+    // Vite exposes VITE_* to the browser, but API handlers read process.env.
+    // Copy only known server settings; shell variables keep their precedence.
+    for (const key of [
+      'DEEPSEEK_API_KEY', 'DEEPSEEK_MODEL',
+      'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'VITE_SUPABASE_URL',
+      'AI_RATE_LIMIT_WINDOW_MS', 'AI_RATE_LIMIT_MAX', 'AI_DAILY_LIMIT_MAX',
+    ]) {
+      if (process.env[key] === undefined && env[key] !== undefined) {
+        process.env[key] = env[key]
+      }
+    }
+  }
   return {
     plugins: [react(), localApiPlugin({
       proxyTarget: env.YIJIE_DEV_API_PROXY_TARGET,
