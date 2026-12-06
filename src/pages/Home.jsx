@@ -86,14 +86,6 @@ const FEATURE_MATRIX = [
   },
 ];
 
-const FIVE_SYSTEMS = [
-  { seal: '卦', label: '六爻', to: '/liuyao' },
-  { seal: '命', label: '八字', to: '/bazi' },
-  { seal: '星', label: '紫微', to: '/ziwei' },
-  { seal: '壬', label: '大六壬', to: '/daliuren' },
-  { seal: '奇', label: '奇门', to: '/qimen' },
-];
-
 export default function Home() {
   const { saveReading } = useReadingHistory();
 
@@ -135,14 +127,6 @@ export default function Home() {
               </Link>
               <Link to="/bazi" className={styles.secondaryAction}>查看八字</Link>
             </div>
-            <nav className={styles.fiveSystemsBar} aria-label="五术排盘直达">
-              {FIVE_SYSTEMS.map((item) => (
-                <Link key={item.to} to={item.to} className={styles.systemChip}>
-                  <span aria-hidden="true">{item.seal}</span>
-                  <strong>{item.label}</strong>
-                </Link>
-              ))}
-            </nav>
             <div className={styles.heroFacts} aria-label="产品特点">
               <span>排盘免费</span>
               <span>报告按次</span>
