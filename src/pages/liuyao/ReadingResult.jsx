@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useParams, Link, useSearchParams } from 'react-router-dom';
+import { useParams, Link, useSearchParams, useLocation } from 'react-router-dom';
 import Seo from '../../components/Seo.jsx';
 import SaveReading from '../../components/SaveReading.jsx';
 import AiReadingPanel from '../../components/AiReadingPanel.jsx';
+import ChartShareBar from '../../components/ChartShareBar.jsx';
 import { useReadingHistory } from '../../hooks/useReadingHistory.js';
 import { HEXAGRAMS } from '../../data/hexagrams.js';
 import { ZHOUYI_TEXT } from '../../data/zhouyiText.js';
@@ -34,6 +35,8 @@ const SOURCE_LABELS = {
   time: '电脑时间起卦',
   random: '随机起卦',
   manual: '手动摇卦',
+  number: '报数起卦',
+  name: '汉字起卦',
 };
 const LINE_POSITIONS = ['初', '二', '三', '四', '五', '上'];
 const READING_SECTIONS = ['总体', '事业', '经商', '求名', '出外', '婚恋', '决策'];
@@ -223,6 +226,7 @@ function DeepSeekReading({ payload, question }) {
 export default function ReadingResult() {
   const { id } = useParams();
   const [params] = useSearchParams();
+  const location = useLocation();
   const { saveReading } = useReadingHistory();
 
   const reading = useMemo(() => {
@@ -440,6 +444,18 @@ export default function ReadingResult() {
         </div>
       </section>
 
+      <ChartShareBar
+        showSave={false}
+        summaryText={[
+          `【易解 · 六爻排盘】`,
+          `起卦：${SOURCE_LABELS[source] || '六爻起卦'}${meta.question ? ` · 占事：${meta.question}` : ''}`,
+          `时间：${formatDateTimeCN(date)}（农历：${formatLunarDate(date)}）`,
+          `四柱：${pillars.year.full}年 ${pillars.month.full}月 ${pillars.day.full}日 ${pillars.hour.full}时 · 日空：${voidBranches}`,
+          `卦象：本卦 ${baseFullName} → 变卦 ${changedFullName}`,
+          ...najiaRows.map((row) => `${row.sixGod} | ${row.baseRelative} ${row.lineName} ${row.baseBranch}${row.baseElement}${row.shiYing ? `(${row.shiYing})` : ''}${row.isMoving ? ` → 变${row.changedRelative}${row.changedBranch}${row.changedElement}` : ''}`),
+        ].join('\n')}
+      />
+
       <ZhouyiBlock hexagram={baseHex} title="本卦卦辞与彖象" />
 
       <section className={styles.lineSection}>
@@ -474,6 +490,9 @@ export default function ReadingResult() {
       <SaveReading
         onSave={(data) => saveReading({
           type: 'coin',
+          title: `${baseFullName}${baseHex.id !== changedHex.id ? ` 之 ${changedFullName}` : ''}`,
+          summary: `${formatDateTimeCN(date)}${meta.question ? ` · ${meta.question}` : ''}`,
+          url: `${location.pathname}${location.search}`,
           hexagramId: baseHex.id,
           changedHexagramId: changedHex.id,
           lines,

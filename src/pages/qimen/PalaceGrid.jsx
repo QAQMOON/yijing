@@ -1,4 +1,5 @@
 import Seo from '../../components/Seo.jsx';
+import ChartShareBar from '../../components/ChartShareBar.jsx';
 import { Link, useSearchParams } from 'react-router-dom';
 import { calculateQiMen } from '../../utils/qimenCalc.js';
 import { dateFromSearchParams, formatDateTimeCN } from '../../utils/dateTime.js';
@@ -108,6 +109,23 @@ export default function PalaceGrid() {
           })}
         </div>
       </div>
+
+      <ChartShareBar
+        summaryText={[
+          `【易解 · 奇门遁甲（${chart.method}）】`,
+          `时间：${formatDateTimeCN(date)}（${chart.lunarText}）`,
+          `干支：${chart.pillars.year.full} ${chart.pillars.month.full} ${chart.pillars.day.full} ${chart.pillars.hour.full}`,
+          `局数：${chart.termName}${chart.yuan} · ${chart.direction}${chart.ju}局 · 值符${chart.dutyStar}落${chart.starTarget}宫 · 值使${chart.dutyDoor}落${chart.doorTarget}宫`,
+          ...chart.palaces.map((p) => p.pos === 5
+            ? `中五宫：寄坤二（地干${p.earthStem}）`
+            : `${p.name}${p.pos}宫：${p.god} / ${p.door} / ${p.star}${p.carriedStar ? '·禽' : ''} / 天${p.heavenStem}${p.carriedStem ? `(${p.carriedStem})` : ''}地${p.earthStem}`),
+        ].join('\n')}
+        saveEntry={{
+          type: 'qimen',
+          title: `奇门 · ${chart.direction}${chart.ju}局（${chart.termName}${chart.yuan}）`,
+          summary: `${formatDateTimeCN(date)} · 值符${chart.dutyStar}落${chart.starTarget}宫 · 值使${chart.dutyDoor}落${chart.doorTarget}宫`,
+        }}
+      />
     </div>
   );
 }

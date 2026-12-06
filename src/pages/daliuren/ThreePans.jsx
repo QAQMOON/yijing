@@ -1,4 +1,5 @@
-﻿import Seo from '../../components/Seo.jsx';
+import Seo from '../../components/Seo.jsx';
+import ChartShareBar from '../../components/ChartShareBar.jsx';
 import { Link, useSearchParams } from 'react-router-dom';
 import { calculateDaLiuRen } from '../../utils/daliurenCalc.js';
 import { dateFromSearchParams, formatDateTimeCN } from '../../utils/dateTime.js';
@@ -82,6 +83,21 @@ export default function ThreePans() {
           </div>
         ))}
       </div>
+
+      <ChartShareBar
+        summaryText={[
+          `【易解 · 大六壬排盘】`,
+          `时间：${formatDateTimeCN(date)}（北京时间 UTC+8）`,
+          `日辰与占时：${chart.dayPillar.full}日 ${chart.hourBranch}时 · ${chart.monthGeneral}将加${chart.hourBranch}时（${chart.midTerm}）`,
+          `四课：${chart.lessons.map((l) => `${l.name}(${l.upper}/${l.lower})`).join(' · ')}`,
+          `三传（${chart.transmissionMethod}）：${chart.transmissions.join(' → ')}`,
+        ].join('\n')}
+        saveEntry={{
+          type: 'daliuren',
+          title: `大六壬 · ${chart.dayPillar.full}日 ${chart.hourBranch}时`,
+          summary: `${chart.monthGeneral}将加${chart.hourBranch}时 · ${chart.transmissionMethod}：${chart.transmissions.join(' → ')}`,
+        }}
+      />
 
       <div className={styles.infoCard}>
         <h3>关于大六壬</h3>

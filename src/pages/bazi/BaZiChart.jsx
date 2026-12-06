@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import Seo from '../../components/Seo.jsx';
 import AiReadingPanel from '../../components/AiReadingPanel.jsx';
+import ChartShareBar from '../../components/ChartShareBar.jsx';
 import { calculateBaZiFromDate, calculateBaZiFromLunar, resolveBirthplaceLongitude } from '../../utils/baziCalc.js';
 import { dateFromSearchParams, getDatePartsInTimeZone } from '../../utils/dateTime.js';
 import styles from './BaZiChart.module.css';
@@ -304,6 +305,22 @@ export default function BaZiChart() {
           </span>
         ))}
       </div>
+
+      <ChartShareBar
+        summaryText={[
+          `【易解 · 八字排盘】`,
+          `公历：${baZi.solarText}（真太阳时：${baZi.trueSolarText}）`,
+          `农历：${baZi.lunarText}`,
+          `四柱：${baZi.year.full}  ${baZi.month.full}  ${baZi.day.full}（日主）  ${baZi.hour.full}`,
+          `起运：${baZi.startAgeText}（${baZi.transitText}）`,
+          `大运：${baZi.luckPillars.slice(0, 8).map((item) => `${item.full}(${item.startAge}岁)`).join(' → ')}`,
+        ].join('\n')}
+        saveEntry={{
+          type: 'bazi',
+          title: `${baZi.year.full} ${baZi.month.full} ${baZi.day.full} ${baZi.hour.full}`,
+          summary: `${baZi.solarText} · ${baZi.startAgeText}`,
+        }}
+      />
 
       <details className={styles.calculationDetails}>
         <summary>查看完整出生历法与计算规则</summary>

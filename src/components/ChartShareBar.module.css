@@ -1,0 +1,93 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  margin: 0.75rem 0 1.25rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-surface-strong) 86%, transparent 14%);
+  box-shadow: var(--shadow-inset);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.3rem;
+  padding: 0.32rem 0.95rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-strong);
+  color: var(--color-text-secondary);
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  transition:
+    background-color var(--duration-fast) var(--ease-premium),
+    border-color var(--duration-fast) var(--ease-premium),
+    color var(--duration-fast) var(--ease-premium),
+    transform var(--duration-fast) var(--ease-premium);
+}
+
+.btn:hover {
+  border-color: var(--color-metal);
+  color: var(--color-text-primary);
+  background: color-mix(in srgb, var(--color-bg-light) 80%, var(--color-gold-bright) 20%);
+  transform: translateY(-1px);
+}
+
+.btnAccent {
+  border-color: color-mix(in srgb, var(--color-accent) 48%, var(--color-border) 52%);
+  color: var(--color-accent-dark);
+}
+
+.btnAccent:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent-dark);
+  color: #fff8ee;
+}
+
+.btnSaved {
+  border-color: color-mix(in srgb, var(--color-jade) 45%, var(--color-border) 55%);
+  background: color-mix(in srgb, var(--color-jade) 10%, var(--color-surface-strong) 90%);
+  color: var(--color-jade);
+}
+
+.btnSaved:hover {
+  border-color: var(--color-jade);
+  color: var(--color-jade);
+}
+
+.status {
+  color: var(--color-accent-dark);
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 560px) {
+  .bar {
+    padding: 0.6rem;
+  }
+
+  .actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .btnAccent,
+  .btnSaved {
+    grid-column: 1 / -1;
+  }
+}

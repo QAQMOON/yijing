@@ -2,7 +2,13 @@ import { useMemo, useState } from 'react';
 import Seo from '../../components/Seo.jsx';
 import { Link, useNavigate } from 'react-router-dom';
 import { Lunar } from 'lunar-javascript';
-import { performReading, performTimeReading, linesToHexagramId } from '../../utils/coinCast.js';
+import {
+  performReading,
+  performTimeReading,
+  performNumberReading,
+  performNameReading,
+  linesToHexagramId,
+} from '../../utils/coinCast.js';
 import { dateFromChinaWallTime, getLunarLeapMonth, getLunarMonthDays } from '../../utils/baziCalc.js';
 import { formatChinaWallDateTime, getDatePartsInTimeZone } from '../../utils/dateTime.js';
 import styles from './LiuYaoHome.module.css';
@@ -25,8 +31,8 @@ const CAST_METHODS = [
   { value: 'random', label: '电脑自动', enabled: true },
   { value: 'time', label: '时间起卦', enabled: true },
   { value: 'manual', label: '手动摇卦', enabled: true },
-  { value: 'number', label: '报数起卦', enabled: false },
-  { value: 'name', label: '姓名（汉字）起卦', enabled: false },
+  { value: 'number', label: '报数起卦', enabled: true },
+  { value: 'name', label: '汉字起卦', enabled: true },
 ];
 
 const CALENDAR_OPTIONS = [
@@ -112,6 +118,10 @@ export default function LiuYaoHome() {
     isLeapMonth: false,
     method: 'time',
     calendar: 'solar',
+    upperNum: '',
+    lowerNum: '',
+    movingNum: '',
+    castText: '',
   });
   const [notice, setNotice] = useState('');
   const dayCount = form.calendar === 'lunar'
@@ -151,18 +161,15 @@ export default function LiuYaoHome() {
       isLeapMonth: false,
       method: 'time',
       calendar: 'solar',
+      upperNum: '',
+      lowerNum: '',
+      movingNum: '',
+      castText: '',
     });
   };
 
   const submit = (event) => {
     event.preventDefault();
-    const method = CAST_METHODS.find((item) => item.value === form.method);
-
-    if (!method?.enabled) {
-      setNotice(`${method?.label || '此方式'}即将开放，先用电脑自动、时间起卦或手动摇卦。`);
-      return;
-    }
-
     const meta = readingMetaFromForm(form);
 
     if (form.method === 'manual') {
@@ -177,9 +184,32 @@ export default function LiuYaoHome() {
       setNotice('起卦日期或时间无效，请检查输入。');
       return;
     }
-    const reading = form.method === 'time' ? performTimeReading(date) : performReading();
-    const { id, params } = buildReadingParams(reading, date, form.method, meta);
 
+    let reading;
+    if (form.method === 'number') {
+      const upper = Number(form.upperNum);
+      const lower = Number(form.lowerNum);
+      if (!Number.isInteger(upper) || upper < 1 || !Number.isInteger(lower) || lower < 1) {
+        setNotice('请填写上卦数与下卦数（正整数，如 3 和 8）。');
+        return;
+      }
+      const moving = form.movingNum.trim() ? Number(form.movingNum) : null;
+      if (moving !== null && (!Number.isInteger(moving) || moving < 1)) {
+        setNotice('动爻数需为正整数，或留空自动按上下卦之和取动爻。');
+        return;
+      }
+      reading = performNumberReading(upper, lower, moving);
+    } else if (form.method === 'name') {
+      if (!form.castText.trim()) {
+        setNotice('请输入至少 1 个汉字、词组或姓名用于起卦。');
+        return;
+      }
+      reading = performNameReading(form.castText, date);
+    } else {
+      reading = form.method === 'time' ? performTimeReading(date) : performReading();
+    }
+
+    const { id, params } = buildReadingParams(reading, date, form.method, meta);
     navigate(`/liuyao/reading/${id}?${params.toString()}`);
   };
 
@@ -268,7 +298,7 @@ export default function LiuYaoHome() {
           <span className={styles.rowLabel}>起卦方式</span>
           <div className={styles.radioGrid}>
             {CAST_METHODS.map((method) => (
-              <label key={method.value} className={`${styles.radioItem} ${!method.enabled ? styles.disabled : ''}`}>
+              <label key={method.value} className={styles.radioItem}>
                 <input
                   type="radio"
                   name="method"
@@ -277,11 +307,56 @@ export default function LiuYaoHome() {
                   onChange={(event) => update('method', event.target.value)}
                 />
                 <span>{method.label}</span>
-                {!method.enabled && <small className={styles.comingSoon}>即将开放</small>}
               </label>
             ))}
           </div>
         </div>
+
+        {form.method === 'number' && (
+          <div className={styles.methodRow}>
+            <span className={styles.rowLabel}>报数输入</span>
+            <div className={styles.extraInputGrid}>
+              <input
+                type="number"
+                min="1"
+                placeholder="上卦数（正整数）"
+                aria-label="上卦数"
+                value={form.upperNum}
+                onChange={(event) => update('upperNum', event.target.value)}
+              />
+              <input
+                type="number"
+                min="1"
+                placeholder="下卦数（正整数）"
+                aria-label="下卦数"
+                value={form.lowerNum}
+                onChange={(event) => update('lowerNum', event.target.value)}
+              />
+              <input
+                type="number"
+                min="1"
+                placeholder="动爻数（选填）"
+                aria-label="动爻数"
+                value={form.movingNum}
+                onChange={(event) => update('movingNum', event.target.value)}
+              />
+            </div>
+          </div>
+        )}
+
+        {form.method === 'name' && (
+          <div className={styles.methodRow}>
+            <span className={styles.rowLabel}>汉字输入</span>
+            <input
+              type="text"
+              className={styles.extraSingleInput}
+              placeholder="输入姓名、汉字或短语（如：顺风、周易）"
+              aria-label="起卦汉字"
+              value={form.castText}
+              onChange={(event) => update('castText', event.target.value)}
+            />
+          </div>
+        )}
 
         <div className={styles.methodRow}>
           <span className={styles.rowLabel}>历法</span>

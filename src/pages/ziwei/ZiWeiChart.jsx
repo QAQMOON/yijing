@@ -1,5 +1,6 @@
 import Seo from '../../components/Seo.jsx';
 import AiReadingPanel from '../../components/AiReadingPanel.jsx';
+import ChartShareBar from '../../components/ChartShareBar.jsx';
 import { Link, useSearchParams } from 'react-router-dom';
 import { calculateZiWei, paramsToZiWeiOptions } from '../../utils/ziweiCalc.js';
 import styles from './ZiWeiChart.module.css';
@@ -273,6 +274,21 @@ export default function ZiWeiChart() {
           <CenterPanel chart={chart} />
         </div>
       </div>
+
+      <ChartShareBar
+        summaryText={[
+          `【易解 · 紫微斗数排盘】`,
+          `生辰：${chart.calendarText} ${chart.dateText}（${chart.gender}命 · ${chart.plateTypeText}）`,
+          `五行局：${chart.fiveElementsClass} · 命主${chart.soul} · 身主${chart.body}`,
+          `运限基准：${chart.horoscopeDate}`,
+          ...chart.palaces.map((p) => `${p.name}(${p.heavenlyStem}${p.earthlyBranch})：${p.majorStars.map((s) => s.name + (s.mutagen ? `[化${s.mutagen}]` : '')).join('、') || '空宫'}`),
+        ].join('\n')}
+        saveEntry={{
+          type: 'ziwei',
+          title: `紫微 · ${chart.fiveElementsClass}（${chart.gender}命）`,
+          summary: `${chart.calendarText} ${chart.dateText} · 命主${chart.soul}`,
+        }}
+      />
 
       <ZiWeiAiReading chart={chart} />
     </div>
