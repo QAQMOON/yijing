@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { CommercialError } from '../api/_commercial.js';
-import { consumeAiRateLimit, getCreditBalance } from '../api/_supabase.js';
+import {
+  consumeAiRateLimit,
+  ensureProfileAndStarterCredits,
+  getCreditBalance,
+} from '../api/_supabase.js';
 
 const calls = [];
 const supabase = {
@@ -60,5 +64,65 @@ await assert.rejects(consumeAiRateLimit({ userId: 'user-1', route: 'deepseek-rea
   assert.equal(error.code, 'rate_limit_unavailable');
   return true;
 });
+
+// Existing profile should perform zero writes so custom display_name is preserved.
+const existingWrites = [];
+const existingProfileClient = {
+  from(table) {
+    return {
+      select() {
+        return {
+          eq() {
+            return {
+              maybeSingle: async () => ({ data: { id: 'user-existing' }, error: null }),
+            };
+          },
+        };
+      },
+      upsert(row, options) {
+        existingWrites.push({ table, op: 'upsert', row, options });
+        return { error: null };
+      },
+      insert(row) {
+        existingWrites.push({ table, op: 'insert', row });
+        return { error: null };
+      },
+    };
+  },
+};
+await ensureProfileAndStarterCredits({ id: 'user-existing', email: 'a@example.com' }, { supabase: existingProfileClient });
+assert.equal(existingWrites.length, 0, 'existing profile must not trigger redundant upsert or ledger insert');
+
+// New user initializes profile with ignoreDuplicates and grants starter credits once.
+const newUserWrites = [];
+const newUserClient = {
+  from(table) {
+    return {
+      select() {
+        return {
+          eq() {
+            return {
+              maybeSingle: async () => ({ data: null, error: null }),
+            };
+          },
+        };
+      },
+      async upsert(row, options) {
+        newUserWrites.push({ table, op: 'upsert', row, options });
+        return { error: null };
+      },
+      async insert(row) {
+        newUserWrites.push({ table, op: 'insert', row });
+        return { error: null };
+      },
+    };
+  },
+};
+await ensureProfileAndStarterCredits({ id: 'user-new', email: 'new@example.com' }, { supabase: newUserClient });
+assert.equal(newUserWrites.length, 2);
+assert.equal(newUserWrites[0].table, 'profiles');
+assert.deepEqual(newUserWrites[0].options, { onConflict: 'id', ignoreDuplicates: true });
+assert.equal(newUserWrites[1].table, 'credit_ledger');
+assert.equal(newUserWrites[1].row.idempotency_key, 'starter:user-new');
 
 console.log('shared Supabase query tests passed');

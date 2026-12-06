@@ -67,12 +67,18 @@ const migrationDocs = [
   'docs/production-smoke-test.md',
 ];
 for (const file of migrationDocs) {
-  assert.ok(read(file).includes('0005_fix_report_idempotency_column_ambiguity.sql'), `${file} should list the newest migration`);
+  assert.ok(read(file).includes('0005_fix_report_idempotency_column_ambiguity.sql'), `${file} should list migration 0005`);
+  assert.ok(read(file).includes('0006_revoke_consume_rpc_public_roles.sql'), `${file} should list the newest migration`);
 }
 
 const idempotencyMigration = read('supabase/migrations/0005_fix_report_idempotency_column_ambiguity.sql');
 assert.ok(idempotencyMigration.includes('ledger.balance_after'), 'idempotent retry must qualify the ledger balance column');
 assert.ok(idempotencyMigration.includes('    return;\n  end if;'), 'idempotent retry must return before creating another report or charge');
+
+const revokeMigration = read('supabase/migrations/0006_revoke_consume_rpc_public_roles.sql');
+assert.ok(revokeMigration.includes('from anon;'), 'migration 0006 must revoke execute from anon');
+assert.ok(revokeMigration.includes('from authenticated;'), 'migration 0006 must revoke execute from authenticated');
+assert.ok(revokeMigration.includes('to service_role;'), 'migration 0006 must preserve service_role execute');
 
 const daliurenTests = read('scripts/daliurenCalc.test.mjs');
 for (const expected of ['甲辰', '涉害', 'midTermBefore', 'midTermAfter', 'traditionalMethodVerified']) {

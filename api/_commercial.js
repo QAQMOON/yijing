@@ -131,8 +131,8 @@ export function mapReportRow(row) {
     model: row.model,
     cost: row.cost,
     text: row.content,
-    chart: row.chart,
-    usage: row.usage,
+    chart: row.chart ?? null,
+    usage: row.usage ?? null,
     createdAt: row.created_at,
     cloudStatus: 'cloud',
   };

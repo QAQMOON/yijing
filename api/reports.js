@@ -92,7 +92,7 @@ async function listReports(req, res, user, services) {
 
   let query = supabase
     .from('ai_reports')
-    .select('id, domain, title, question, style, depth, provider, model, cost, content, chart, usage, created_at')
+    .select('id, domain, title, question, style, depth, provider, model, cost, content, usage, created_at')
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })

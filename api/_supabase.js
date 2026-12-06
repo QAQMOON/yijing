@@ -69,21 +69,37 @@ async function insertStarterCredit(supabase, userId) {
   }
 }
 
-export async function ensureProfileAndStarterCredits(user) {
-  const supabase = getSupabaseServiceClient();
-  const displayName = displayNameFromUser(user);
+export async function ensureProfileAndStarterCredits(user, { supabase } = {}) {
+  const client = supabase || getSupabaseServiceClient();
+  const { data: existingProfile, error: lookupError } = await client
+    .from('profiles')
+    .select('id')
+    .eq('id', user.id)
+    .maybeSingle();
 
-  const { error: profileError } = await supabase.from('profiles').upsert({
-    id: user.id,
-    display_name: displayName,
-    updated_at: new Date().toISOString(),
-  });
+  if (lookupError) {
+    throw new CommercialError(500, 'profile_sync_failed', '账户资料读取失败');
+  }
+
+  if (existingProfile?.id) {
+    return;
+  }
+
+  const displayName = displayNameFromUser(user);
+  const { error: profileError } = await client.from('profiles').upsert(
+    {
+      id: user.id,
+      display_name: displayName,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: 'id', ignoreDuplicates: true },
+  );
 
   if (profileError) {
     throw new CommercialError(500, 'profile_sync_failed', '账户资料同步失败');
   }
 
-  await insertStarterCredit(supabase, user.id);
+  await insertStarterCredit(client, user.id);
 }
 
 export async function getAccountSnapshot(user) {

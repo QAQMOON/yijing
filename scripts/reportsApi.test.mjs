@@ -38,17 +38,17 @@ function matchesFilters(row, filters) {
 function createReportsQuery(state) {
   return {
     mode: 'select',
+    selectedColumns: '',
     filters: [],
     cursor: null,
     limitValue: 0,
-    select() {
-      return this;
-    },
     delete() {
       this.mode = 'delete';
       return this;
     },
-    select() {
+    select(columns = '') {
+      this.selectedColumns = columns;
+      if (this.mode === 'select') state.lastSelectedColumns = columns;
       return this;
     },
     eq(key, value) {
@@ -154,6 +154,7 @@ function createHandler(state, overrides = {}) {
   assert.equal(response.status, 200);
   assert.equal(response.payload.reports.length, 1);
   assert.equal(response.payload.reports[0].id, ownReportId);
+  assert.ok(!state.lastSelectedColumns.includes('chart'), 'list query should not select heavy chart JSONB column');
 }
 
 {

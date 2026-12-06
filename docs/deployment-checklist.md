@@ -48,13 +48,13 @@ supabase/migrations/0002_commercial_mvp_rpc.sql
 supabase/migrations/0003_ai_report_idempotency.sql
 supabase/migrations/0004_shared_account_queries.sql
 supabase/migrations/0005_fix_report_idempotency_column_ambiguity.sql
+supabase/migrations/0006_revoke_consume_rpc_public_roles.sql
 ```
 
 发布前检查：
 
 - `profiles`、`credit_ledger`、`ai_reports`、`orders` 表存在。
-- `consume_credit_and_save_ai_report` RPC 存在。
-- `get_credit_balance` 与 `consume_ai_rate_limit` RPC 存在，并且只授予 `service_role` 执行权限。
+- `consume_credit_and_save_ai_report`、`get_credit_balance` 与 `consume_ai_rate_limit` RPC 存在，并且均只授予 `service_role` 执行权限（已显式撤销 `anon` 和 `authenticated` 权限）。
 - `credit_ledger` 对同一 `user_id + idempotency_key` 保持唯一扣费。
 - RLS 策略允许用户读取自己的账户、积分流水和报告历史，不允许跨用户读取。
 
