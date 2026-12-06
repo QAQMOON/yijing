@@ -2,11 +2,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { canonicalFor, SEO_PAGES } from '../src/data/seoPages.js';
+import { buildHexagramSeoPages } from './hexagramSeoPages.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const outputPath = path.join(rootDir, 'public', 'sitemap.xml');
 const today = process.env.SITEMAP_LASTMOD || new Date().toISOString().slice(0, 10);
+const ALL_PAGES = [...SEO_PAGES, ...buildHexagramSeoPages()];
 
 function escapeXml(value) {
   return String(value)
@@ -36,7 +38,7 @@ async function readExistingLastmods() {
 
 const existingLastmods = await readExistingLastmods();
 
-const urls = SEO_PAGES.map((page) => {
+const urls = ALL_PAGES.map((page) => {
   const loc = canonicalFor(page.path);
   const lastmod = existingLastmods.get(loc) || today;
   return [
@@ -58,4 +60,4 @@ const sitemap = [
 ].join('\n');
 
 await fs.writeFile(outputPath, sitemap, 'utf8');
-console.log(`Generated sitemap with ${SEO_PAGES.length} URLs.`);
+console.log(`Generated sitemap with ${ALL_PAGES.length} URLs.`);

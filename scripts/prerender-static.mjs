@@ -10,11 +10,13 @@ import {
   SITE_URL,
   TOOL_NAV,
 } from '../src/data/siteConfig.js';
+import { buildHexagramSeoPages } from './hexagramSeoPages.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
 const indexPath = path.join(distDir, 'index.html');
+const ALL_PAGES = [...SEO_PAGES, ...buildHexagramSeoPages()];
 
 function escapeHtml(value) {
   return String(value)
@@ -74,6 +76,18 @@ function buildStructuredData(page, canonical) {
     },
   ];
 
+  if (page.hexagram) {
+    graph.push({
+      '@type': 'BreadcrumbList',
+      '@id': `${canonical}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: BRAND_NAME, item: SITE_URL },
+        { '@type': 'ListItem', position: 2, name: '六十四卦', item: canonicalFor('/liuyao/hexagrams') },
+        { '@type': 'ListItem', position: 3, name: page.hexagram.fullName, item: canonical },
+      ],
+    });
+  }
+
   if (page.path === '/' || page.path === '/classics') {
     graph.push({
       '@type': 'FAQPage',
@@ -113,17 +127,39 @@ function buildStructuredData(page, canonical) {
   };
 }
 
+function renderHexagramFallbackBody(hex) {
+  const parts = [
+    `<p>${escapeHtml(`${hex.lowerTrigram}下${hex.upperTrigram}上 · ${hex.meaning}`)}</p>`,
+    `<h2>卦辞</h2><p>${escapeHtml(hex.judgment)}</p>`,
+  ];
+  if (hex.image) {
+    parts.push(`<h2>象传</h2><p>${escapeHtml(hex.image)}</p>`);
+  }
+  if (hex.yaoLines.length) {
+    const items = hex.yaoLines.map((line) => `<li>${escapeHtml(line)}</li>`).join('');
+    parts.push(`<h2>六爻爻辞</h2><ol>${items}</ol>`);
+  }
+  const prevLink = hex.id > 1 ? `<a href="/liuyao/hexagram/${hex.id - 1}">上一卦（第${hex.id - 1}卦）</a>` : '';
+  const nextLink = hex.id < 64 ? `<a href="/liuyao/hexagram/${hex.id + 1}">下一卦（第${hex.id + 1}卦）</a>` : '';
+  parts.push(`<p style="display:flex;flex-wrap:wrap;gap:12px;margin-top:20px"><a href="/liuyao/hexagrams">返回六十四卦</a>${prevLink}${nextLink}<a href="/liuyao/cast">在线起卦</a></p>`);
+  return parts.join('');
+}
+
 function renderFallback(page) {
   const nav = [...TOOL_NAV, ...FOOTER_NAV]
     .map((item) => `<a href="${escapeHtml(item.to)}">${escapeHtml(item.label)}</a>`)
     .join('');
+
+  const body = page.hexagram
+    ? renderHexagramFallbackBody(page.hexagram)
+    : `<p>${escapeHtml(page.summary)}</p>`;
 
   return [
     '<div id="root">',
     '<main style="max-width:760px;margin:0 auto;padding:48px 24px;font-family:serif;line-height:1.8;color:#1c1410;background:#f5f1e8">',
     `<p style="letter-spacing:.18em;color:#9a7a20">${escapeHtml(BRAND_NAME)}</p>`,
     `<h1>${escapeHtml(page.heading)}</h1>`,
-    `<p>${escapeHtml(page.summary)}</p>`,
+    body,
     `<nav style="display:flex;flex-wrap:wrap;gap:12px;margin-top:32px">${nav}</nav>`,
     '</main>',
     '</div>',
@@ -166,6 +202,6 @@ async function writeRoutePage(baseHtml, page) {
 }
 
 const baseHtml = await fs.readFile(indexPath, 'utf8');
-await Promise.all(SEO_PAGES.map((page) => writeRoutePage(baseHtml, page)));
+await Promise.all(ALL_PAGES.map((page) => writeRoutePage(baseHtml, page)));
 
-console.log(`Generated ${SEO_PAGES.length} static route HTML files.`);
+console.log(`Generated ${ALL_PAGES.length} static route HTML files.`);

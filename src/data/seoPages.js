@@ -4,7 +4,7 @@ export const SEO_PAGES = [
   {
     path: '/',
     title: SITE_TITLE,
-    description: '易解提供免费排盘、古籍依据、AI 解读、积分账户与报告历史，覆盖六爻、八字、紫微斗数和三术合参。',
+    description: '易解提供免费排盘、古籍依据、AI 解读、积分账户与报告历史，覆盖六爻、八字、紫微斗数与双术合参。',
     heading: '易解',
     summary: SITE_DESCRIPTION,
     priority: '1.0',
@@ -52,9 +52,9 @@ export const SEO_PAGES = [
   {
     path: '/qimen',
     title: '奇门遁甲排盘 · 八门九星九宫 · 易解',
-    description: '易解奇门遁甲工具按公历时间生成简化转盘九宫盘，展示阴阳遁、局数、八门、九星与八神；暂不支持飞盘、按四柱起局和超接置闰。',
+    description: '易解奇门遁甲工具按公历时间以时家转盘（拆补法）排九宫盘，展示阴阳遁、局数、八门、九星、八神与天地盘三奇六仪；暂不支持飞盘、按四柱起局和超接置闰。',
     heading: '奇门遁甲',
-    summary: '按公历时间生成简化转盘九宫盘，查看八门、九星、八神与三奇六仪。',
+    summary: '按公历时间以时家转盘（拆补法）排九宫盘，查看八门、九星、八神与天地盘三奇六仪。',
     priority: '0.8',
   },
   {
@@ -75,7 +75,7 @@ export const SEO_PAGES = [
   },
   {
     path: '/reports',
-    title: 'AI 报告历史 · 三术合参 · 易解',
+    title: 'AI 报告历史 · 双术合参 · 易解',
     description: '易解 AI 报告历史入口，保存六爻、八字、紫微解读，并提供八字与六爻双术合参综合报告入口。',
     heading: 'AI 报告',
     summary: '保存 AI 解读历史，查看八字与六爻双术合参深度报告。',

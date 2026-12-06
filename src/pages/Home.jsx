@@ -81,7 +81,7 @@ export default function Home() {
     <div className={styles.home}>
       <Seo
         title="易解 · 古籍依据 AI 解读"
-        description="易解提供免费排盘、古籍依据、AI 解读、积分账户与报告历史，覆盖六爻、八字、紫微斗数和三术合参。"
+        description="易解提供免费排盘、古籍依据、AI 解读、积分账户与报告历史，覆盖六爻、八字、紫微斗数与双术合参。"
         path="/"
       />
 
