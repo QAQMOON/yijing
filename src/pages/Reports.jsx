@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import Seo from '../components/Seo.jsx';
+import AiReportText from '../components/AiReportText.jsx';
 import { useAiReports } from '../hooks/useAiReports.js';
 import { useAccount } from '../hooks/useAccount.js';
 import styles from './Reports.module.css';
@@ -47,11 +48,7 @@ function ReportCard({ report, onDelete }) {
       <p>{preview}{preview.length >= 140 ? '...' : ''}</p>
       <details className={styles.reportDetail}>
         <summary>查看全文</summary>
-        <div>
-          {String(report.text || '').split(/\n{2,}/).map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
+        <AiReportText text={report.text} />
       </details>
       <button
         type="button"
@@ -71,7 +68,7 @@ export default function Reports() {
   return (
     <div className={styles.page}>
       <Seo
-        title="AI 报告历史 · 三术合参 · 易解"
+        title="AI 报告历史 · 双术合参 · 易解"
         description="易解 AI 报告历史入口，保存六爻、八字、紫微解读，并提供八字与六爻双术合参综合报告入口。"
         path="/reports"
       />
@@ -92,7 +89,7 @@ export default function Reports() {
 
       <section className={styles.comboPanel}>
         <div>
-          <h2>三术合参综合报告</h2>
+          <h2>双术合参综合报告</h2>
           <p>首版先合八字与六爻：八字看长期结构，六爻看当下问题，紫微作为后续扩展。</p>
         </div>
         <div className={styles.comboGrid}>

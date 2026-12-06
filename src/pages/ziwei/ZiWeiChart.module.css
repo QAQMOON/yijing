@@ -496,6 +496,8 @@
 .chartHeading { grid-column: 2; grid-row: 1; text-align: center; }
 .back { display: inline-flex; min-height: 1.85rem; margin-bottom: 0.12rem; padding: 0 0.65rem; align-items: center; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-surface-strong) 72%, transparent 28%); font-size: 0.76rem; }
 .chartHeader > .back { grid-column: 1; grid-row: 1; justify-self: start; }
+.horoscopeControl { grid-column: 3; grid-row: 1; justify-self: end; display: inline-flex; align-items: center; gap: 0.35rem; color: var(--color-text-secondary); font-size: 0.74rem; }
+.horoscopeControl input { min-height: 1.85rem; padding: 0 0.5rem; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-surface-strong) 78%, transparent 22%); color: var(--color-text-primary); font-family: var(--font-numeric); font-size: 0.74rem; }
 .title { margin: 0; font-family: var(--font-display); font-size: clamp(1.65rem, 2.7vw, 2.1rem); font-weight: 500; letter-spacing: 0.08em; line-height: 1.12; }
 .subtitle { color: var(--color-accent-dark); letter-spacing: 0.08em; }
 .subtitle { margin: 0.08rem 0 0; font-size: 0.7rem; line-height: 1.2; }
@@ -544,8 +546,9 @@
 
 @media (max-width: 760px) {
   .page { max-width: 100%; }
-  .chartHeader { grid-template-columns: auto minmax(0, 1fr); column-gap: 0.6rem; min-height: 2.5rem; }
+  .chartHeader { grid-template-columns: auto minmax(0, 1fr); column-gap: 0.6rem; row-gap: 0.35rem; min-height: 2.5rem; }
   .chartHeading { grid-column: 2; justify-self: start; text-align: left; }
+  .horoscopeControl { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
   .title { font-size: clamp(1.3rem, 5.8vw, 1.8rem); }
   .subtitle { font-size: 0.64rem; }
   .frame { margin: 0 -0.6rem 1rem; }

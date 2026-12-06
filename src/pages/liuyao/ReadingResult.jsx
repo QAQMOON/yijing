@@ -1,9 +1,8 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import Seo from '../../components/Seo.jsx';
 import SaveReading from '../../components/SaveReading.jsx';
-import { CREDIT_COSTS } from '../../data/creditPlans.js';
-import { useAccount } from '../../hooks/useAccount.js';
+import AiReadingPanel from '../../components/AiReadingPanel.jsx';
 import { useReadingHistory } from '../../hooks/useReadingHistory.js';
 import { HEXAGRAMS } from '../../data/hexagrams.js';
 import { ZHOUYI_TEXT } from '../../data/zhouyiText.js';
@@ -22,7 +21,6 @@ import {
   getSixGods,
   getVoidBranches,
 } from '../../utils/liuyaoMeta.js';
-import { apiErrorMessage, authHeaders } from '../../utils/apiAuth.js';
 import styles from './ReadingResult.module.css';
 
 const LINE_NAMES = ['初爻', '二爻', '三爻', '四爻', '五爻', '上爻'];
@@ -86,13 +84,6 @@ function parseExternalSections(data) {
     acc[name] = typeof value === 'string' && value.trim() ? value.trim() : '';
     return acc;
   }, {});
-}
-
-function getApiError(data, fallback, status) {
-  if (typeof data?.error === 'string') return data.error;
-  if (data?.error?.message) return data.error.message;
-  if (status) return fallback;
-  return fallback;
 }
 
 function Badge({ children, tone = 'blue' }) {
@@ -206,133 +197,26 @@ function ExternalReading({ payload }) {
 }
 
 function DeepSeekReading({ payload, question }) {
-  const { account, refreshAccount, session } = useAccount();
-  const [style, setStyle] = useState('plain');
-  const [depth, setDepth] = useState('brief');
-  const [status, setStatus] = useState('idle');
-  const [result, setResult] = useState('');
-  const [error, setError] = useState('');
-  const cost = CREDIT_COSTS.aiReading;
-
-  const requestReading = async () => {
-    setError('');
-    setStatus('loading');
-
-    try {
-      const response = await fetch('/api/deepseek-reading', {
-        method: 'POST',
-        headers: authHeaders(session),
-        body: JSON.stringify({
-          domain: 'liuyao',
-          title: `${payload.baseHex.name}之${payload.changedHex.name}`,
-          chart: payload,
-          question,
-          style,
-          depth,
-        }),
-      });
-      const data = await apiErrorMessage(response, getApiError({}, 'AI 解读失败', response.status));
-      setResult(data.text);
-      await refreshAccount();
-      setStatus('ready');
-    } catch (err) {
-      setError(err.message || 'AI 解读失败');
-      setStatus('error');
-    }
-  };
-
   return (
-    <section className={styles.deepSeekSection}>
-      <div className={styles.deepSeekHead}>
-        <div>
-          <h2>AI 深度解读</h2>
-          <p>结合卦象、动爻、干支、纳甲生成参考解读。</p>
-        </div>
-        <span className={styles.costBadge}>{cost} 积分/次</span>
-      </div>
-
-      <div className={styles.deepSeekCard}>
-        <div className={styles.aiControls}>
-          <label>
-            <span>解读风格</span>
-            <select value={style} onChange={(event) => setStyle(event.target.value)}>
-              <option value="plain">通俗版</option>
-              <option value="scholar">严谨版</option>
-            </select>
-          </label>
-          <label>
-            <span>篇幅</span>
-            <select value={depth} onChange={(event) => setDepth(event.target.value)}>
-              <option value="brief">精简</option>
-              <option value="full">完整</option>
-            </select>
-          </label>
-        </div>
-
-        {!account && (
-          <div className={styles.aiNotice}>
-            <p>登录后可使用 AI 解读，新账户赠送试用积分。</p>
-            <Link to="/account" className={styles.aiInlineLink}>去登录</Link>
-          </div>
-        )}
-
-        {account && account.credits < cost && (
-          <div className={styles.aiNotice}>
-            <p>当前积分不足，需要 {cost} 积分。</p>
-            <Link to="/pricing" className={styles.aiInlineLink}>购买积分</Link>
-          </div>
-        )}
-
-        {account && account.credits >= cost && (
-          <button
-            className={styles.aiButton}
-            type="button"
-            disabled={status === 'loading'}
-            onClick={requestReading}
-          >
-            {status === 'loading' ? '正在生成' : '生成 AI 解读'}
-          </button>
-        )}
-
-        {status === 'loading' && (
-          <div className={styles.aiThinking} role="status" aria-live="polite" aria-busy="true">
-            <div className={styles.aiThinkingOrb} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </div>
-            <div className={styles.aiThinkingContent}>
-              <strong>正在推演卦象，请稍候</strong>
-              <p>正在校验卦盘、提取古籍依据并组织解读报告。</p>
-              <div className={styles.aiThinkingSteps} aria-hidden="true">
-                <span>卦象</span>
-                <span>动爻</span>
-                <span>纳甲</span>
-                <span>建议</span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <div className={styles.classicBasis}>
-          <strong>古籍依据会随请求传入</strong>
-          <span>{payload.classicContext?.base?.title || payload.baseHex.name}</span>
-          <span>卦辞、彖象、动爻、纳甲、月日空亡</span>
-        </div>
-
-        {status === 'error' && (
-          <p className={styles.aiError}>{error}</p>
-        )}
-
-        {status === 'ready' && result && (
-          <article className={styles.deepSeekResult}>
-            {result.split(/\n{2,}/).map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </article>
-        )}
-      </div>
-    </section>
+    <AiReadingPanel
+      domain="liuyao"
+      heading="AI 深度解读"
+      subtitle="结合卦象、动爻、干支、纳甲生成参考解读。"
+      buttonLabel="生成 AI 解读"
+      thinkingTitle="正在推演卦象，请稍候"
+      thinkingDescription="正在校验卦盘、提取古籍依据并组织解读报告。"
+      thinkingSteps={['卦象', '动爻', '纳甲', '建议']}
+      basisTitle="古籍依据会随请求传入"
+      basisItems={[
+        payload.classicContext?.base?.title || payload.baseHex.name,
+        '卦辞、彖象、动爻、纳甲、月日空亡',
+      ]}
+      buildRequest={() => ({
+        title: `${payload.baseHex.name}之${payload.changedHex.name}`,
+        chart: payload,
+        question,
+      })}
+    />
   );
 }
 

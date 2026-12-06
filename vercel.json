@@ -1,4 +1,9 @@
 {
+  "functions": {
+    "api/deepseek-reading.js": {
+      "maxDuration": 60
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",

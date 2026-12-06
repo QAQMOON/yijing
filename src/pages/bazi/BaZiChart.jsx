@@ -1,12 +1,9 @@
-﻿import { useMemo } from 'react';
+import { useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { useState } from 'react';
 import Seo from '../../components/Seo.jsx';
-import { CREDIT_COSTS } from '../../data/creditPlans.js';
-import { useAccount } from '../../hooks/useAccount.js';
+import AiReadingPanel from '../../components/AiReadingPanel.jsx';
 import { calculateBaZiFromDate, calculateBaZiFromLunar, resolveBirthplaceLongitude } from '../../utils/baziCalc.js';
 import { dateFromSearchParams, getDatePartsInTimeZone } from '../../utils/dateTime.js';
-import { apiErrorMessage, authHeaders } from '../../utils/apiAuth.js';
 import styles from './BaZiChart.module.css';
 
 const PILLARS = [
@@ -191,151 +188,29 @@ function StewardPanel({ baZi, birthplace, birthplaceLongitude, birthplaceSupport
 }
 
 function BaZiAiReading({ baZi, birthplace }) {
-  const { account, refreshAccount, session } = useAccount();
-  const [focus, setFocus] = useState('overall');
-  const [style, setStyle] = useState('plain');
-  const [depth, setDepth] = useState('brief');
-  const [status, setStatus] = useState('idle');
-  const [result, setResult] = useState('');
-  const [error, setError] = useState('');
-  const cost = CREDIT_COSTS.aiReading;
-  const focusLabel = AI_FOCUS_OPTIONS.find((item) => item.value === focus)?.label || '综合命局';
-  const payload = useMemo(() => buildBaZiAiPayload({
-    baZi,
-    birthplace,
-    focusLabel,
-  }), [baZi, birthplace, focusLabel]);
-  const reportTitle = `${payload.pillars.year.full}${payload.pillars.month.full}${payload.pillars.day.full}${payload.pillars.hour.full} 八字报告`;
-
-  const requestReading = async () => {
-    setError('');
-    setStatus('loading');
-
-    try {
-      const response = await fetch('/api/deepseek-reading', {
-        method: 'POST',
-        headers: authHeaders(session),
-        body: JSON.stringify({
-          domain: 'bazi',
-          title: reportTitle,
-          chart: payload,
-          question: focusLabel,
-          style,
-          depth,
-        }),
-      });
-      const data = await apiErrorMessage(response, 'AI 解读失败');
-      setResult(data.text);
-      await refreshAccount();
-      setStatus('ready');
-    } catch (err) {
-      setError(err.message || 'AI 解读失败');
-      setStatus('error');
-    }
-  };
-
   return (
-    <section className={styles.aiReadingSection}>
-      <div className={styles.aiReadingHead}>
-        <div>
-          <h2>八字 AI 深度解读</h2>
-          <p>结合当前主盘四柱、十神、旺衰、大运流年与真太阳时规则生成参考报告。</p>
-        </div>
-        <span className={styles.costBadge}>{cost} 积分/次</span>
-      </div>
-
-      <div className={styles.aiReadingCard}>
-        <div className={styles.aiControls}>
-          <label>
-            <span>解读重点</span>
-            <select value={focus} onChange={(event) => setFocus(event.target.value)}>
-              {AI_FOCUS_OPTIONS.map((item) => (
-                <option key={item.value} value={item.value}>{item.label}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span>解读风格</span>
-            <select value={style} onChange={(event) => setStyle(event.target.value)}>
-              <option value="plain">通俗版</option>
-              <option value="scholar">严谨版</option>
-            </select>
-          </label>
-          <label>
-            <span>篇幅</span>
-            <select value={depth} onChange={(event) => setDepth(event.target.value)}>
-              <option value="brief">精简</option>
-              <option value="full">完整</option>
-            </select>
-          </label>
-        </div>
-
-        {!account && (
-          <div className={styles.aiNotice}>
-            <p>登录后可使用 AI 解读，新账户赠送试用积分。</p>
-            <Link to="/account" className={styles.aiInlineLink}>去登录</Link>
-          </div>
-        )}
-
-        {account && account.credits < cost && (
-          <div className={styles.aiNotice}>
-            <p>当前积分不足，需要 {cost} 积分。</p>
-            <Link to="/pricing" className={styles.aiInlineLink}>购买积分</Link>
-          </div>
-        )}
-
-        {account && account.credits >= cost && (
-          <button
-            className={styles.aiButton}
-            type="button"
-            disabled={status === 'loading'}
-            onClick={requestReading}
-          >
-            {status === 'loading' ? '正在生成' : '生成八字 AI 解读'}
-          </button>
-        )}
-
-        {status === 'loading' && (
-          <div className={styles.aiThinking} role="status" aria-live="polite" aria-busy="true">
-            <div className={styles.aiThinkingOrb} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </div>
-            <div className={styles.aiThinkingContent}>
-              <strong>正在推演命盘，请稍候</strong>
-              <p>正在核对四柱、提取十神大运并组织解读报告。</p>
-              <div className={styles.aiThinkingSteps} aria-hidden="true">
-                <span>四柱</span>
-                <span>十神</span>
-                <span>大运</span>
-                <span>建议</span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <div className={styles.aiBasis}>
-          <strong>报告依据会随请求传入</strong>
-          <span>四柱十神</span>
-          <span>旺衰纳音</span>
-          <span>神煞大运</span>
-          <span>真太阳时已用于主盘</span>
-        </div>
-
-        {status === 'error' && (
-          <p className={styles.aiError}>{error}</p>
-        )}
-
-        {status === 'ready' && result && (
-          <article className={styles.aiResult}>
-            {result.split(/\n{2,}/).map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </article>
-        )}
-      </div>
-    </section>
+    <AiReadingPanel
+      domain="bazi"
+      heading="八字 AI 深度解读"
+      subtitle="结合当前主盘四柱、十神、旺衰、大运流年与真太阳时规则生成参考报告。"
+      focusOptions={AI_FOCUS_OPTIONS}
+      defaultFocus="overall"
+      buttonLabel="生成八字 AI 解读"
+      thinkingTitle="正在推演命盘，请稍候"
+      thinkingDescription="正在核对四柱、提取十神大运并组织解读报告。"
+      thinkingSteps={['四柱', '十神', '大运', '建议']}
+      basisTitle="报告依据会随请求传入"
+      basisItems={['四柱十神', '旺衰纳音', '神煞大运', '真太阳时已用于主盘']}
+      buildRequest={({ focusLabel }) => {
+        const label = focusLabel || '综合命局';
+        const payload = buildBaZiAiPayload({ baZi, birthplace, focusLabel: label });
+        return {
+          title: `${payload.pillars.year.full}${payload.pillars.month.full}${payload.pillars.day.full}${payload.pillars.hour.full} 八字报告`,
+          chart: payload,
+          question: label,
+        };
+      }}
+    />
   );
 }
 

@@ -1,10 +1,7 @@
 import Seo from '../../components/Seo.jsx';
-import { useMemo, useState } from 'react';
+import AiReadingPanel from '../../components/AiReadingPanel.jsx';
 import { Link, useSearchParams } from 'react-router-dom';
 import { calculateZiWei, paramsToZiWeiOptions } from '../../utils/ziweiCalc.js';
-import { CREDIT_COSTS } from '../../data/creditPlans.js';
-import { useAccount } from '../../hooks/useAccount.js';
-import { apiErrorMessage, authHeaders } from '../../utils/apiAuth.js';
 import styles from './ZiWeiChart.module.css';
 
 const MUTAGEN_LABELS = ['禄', '权', '科', '忌'];
@@ -80,7 +77,7 @@ function CenterPanel({ chart }) {
 
   return (
     <section className={styles.centerPanel}>
-      <p className={styles.systemTitle}>紫微斗数</p>
+      <p className={styles.systemTitle}>紫微斗数 · 运限 {chart.horoscopeDateText}</p>
       <div className={styles.coreGrid}>
         <span>盘类：{chart.plateTypeText}</span>
         <span>{chart.gender}命</span>
@@ -169,6 +166,8 @@ function buildZiWeiPayload(chart, focusLabel) {
     fiveElementsClass: chart.fiveElementsClass,
     lifePalace: compactPalace(lifePalace),
     bodyPalace: compactPalace(bodyPalace),
+    horoscopeDate: chart.horoscopeDate,
+    horoscopeDateText: chart.horoscopeDateText,
     horoscope: {
       decadal: compactHoroscope(chart.horoscope.decadal),
       age: compactHoroscope(chart.horoscope.age),
@@ -179,148 +178,34 @@ function buildZiWeiPayload(chart, focusLabel) {
   };
 }
 
-function errorMessage(payload, fallback) {
-  if (typeof payload?.error === 'string') return payload.error;
-  if (payload?.error?.message) return payload.error.message;
-  return fallback;
-}
-
 function ZiWeiAiReading({ chart }) {
-  const { account, refreshAccount, session } = useAccount();
-  const [focus, setFocus] = useState('overall');
-  const [style, setStyle] = useState('plain');
-  const [depth, setDepth] = useState('brief');
-  const [status, setStatus] = useState('idle');
-  const [result, setResult] = useState('');
-  const [error, setError] = useState('');
-  const cost = CREDIT_COSTS.aiReading;
-  const focusLabel = AI_FOCUS_OPTIONS.find((item) => item.value === focus)?.label || '综合命盘';
-  const payload = useMemo(() => buildZiWeiPayload(chart, focusLabel), [chart, focusLabel]);
-  const title = `${chart.solarDate} ${chart.gender}命紫微报告`;
-
-  const generate = async () => {
-    setError('');
-    setStatus('loading');
-    try {
-      const response = await fetch('/api/deepseek-reading', {
-        method: 'POST',
-        headers: authHeaders(session),
-        body: JSON.stringify({
-          domain: 'ziwei',
-          title,
-          chart: payload,
-          question: focusLabel,
-          style,
-          depth,
-        }),
-      });
-      const data = await apiErrorMessage(response, errorMessage({}, 'AI 解读失败'));
-      setResult(data.text);
-      await refreshAccount();
-      setStatus('ready');
-    } catch (requestError) {
-      setError(requestError.message || 'AI 解读失败');
-      setStatus('error');
-    }
-  };
-
   return (
-    <section className={styles.aiReadingSection}>
-      <div className={styles.aiReadingHead}>
-        <div>
-          <h2>紫微 AI 深度解读</h2>
-          <p>结合命身宫、三方四正、星曜四化、大限流年生成参考报告。</p>
-        </div>
-        <span className={styles.costBadge}>{cost} 积分/次</span>
-      </div>
-
-      <div className={styles.aiReadingCard}>
-        <div className={styles.aiControls}>
-          <label>
-            <span>解读重点</span>
-            <select value={focus} onChange={(event) => setFocus(event.target.value)}>
-              {AI_FOCUS_OPTIONS.map((item) => (
-                <option key={item.value} value={item.value}>{item.label}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span>解读风格</span>
-            <select value={style} onChange={(event) => setStyle(event.target.value)}>
-              <option value="plain">通俗版</option>
-              <option value="scholar">严谨版</option>
-            </select>
-          </label>
-          <label>
-            <span>篇幅</span>
-            <select value={depth} onChange={(event) => setDepth(event.target.value)}>
-              <option value="brief">精简</option>
-              <option value="full">完整</option>
-            </select>
-          </label>
-        </div>
-
-        {!account && (
-          <div className={styles.aiNotice}>
-            <p>登录后可使用 AI 解读，新账户赠送试用积分。</p>
-            <Link to="/account" className={styles.aiInlineLink}>去登录</Link>
-          </div>
-        )}
-
-        {account && account.credits < cost && (
-          <div className={styles.aiNotice}>
-            <p>当前积分不足，需要 {cost} 积分。</p>
-            <Link to="/pricing" className={styles.aiInlineLink}>购买积分</Link>
-          </div>
-        )}
-
-        {account && account.credits >= cost && (
-          <button className={styles.aiButton} type="button" disabled={status === 'loading'} onClick={generate}>
-            {status === 'loading' ? '正在生成' : '生成紫微 AI 解读'}
-          </button>
-        )}
-
-        {status === 'loading' && (
-          <div className={styles.aiThinking} role="status" aria-live="polite" aria-busy="true">
-            <div className={styles.aiThinkingOrb} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </div>
-            <div className={styles.aiThinkingContent}>
-              <strong>正在推演紫微命盘，请稍候</strong>
-              <p>正在核对命身宫、三方四正、星曜四化并组织解读报告。</p>
-              <div className={styles.aiThinkingSteps} aria-hidden="true">
-                <span>命身宫</span>
-                <span>三方四正</span>
-                <span>四化</span>
-                <span>建议</span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <div className={styles.aiBasis}>
-          <strong>解读依据会随请求传入</strong>
-          <span>命宫身宫</span>
-          <span>十二宫星曜</span>
-          <span>四化飞布</span>
-          <span>大限流年</span>
-        </div>
-
-        {status === 'error' && <p className={styles.aiError}>{error}</p>}
-        {status === 'ready' && result && (
-          <article className={styles.aiResult}>
-            {result.split(/\n{2,}/).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-          </article>
-        )}
-      </div>
-    </section>
+    <AiReadingPanel
+      domain="ziwei"
+      heading="紫微 AI 深度解读"
+      subtitle={`结合命身宫、三方四正、星曜四化及 ${chart.horoscopeDateText} 大限流年生成参考报告。`}
+      focusOptions={AI_FOCUS_OPTIONS}
+      defaultFocus="overall"
+      buttonLabel="生成紫微 AI 解读"
+      thinkingTitle="正在推演紫微命盘，请稍候"
+      thinkingDescription="正在核对命身宫、三方四正、星曜四化并组织解读报告。"
+      thinkingSteps={['命身宫', '三方四正', '四化', '建议']}
+      basisTitle="解读依据会随请求传入"
+      basisItems={['命宫身宫', '十二宫星曜', '四化飞布', `运限 ${chart.horoscopeDateText}`]}
+      buildRequest={({ focusLabel }) => {
+        const label = focusLabel || '综合命盘';
+        return {
+          title: `${chart.solarDate} ${chart.gender}命紫微报告`,
+          chart: buildZiWeiPayload(chart, label),
+          question: label,
+        };
+      }}
+    />
   );
 }
 
 export default function ZiWeiChart() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   let chart;
   let chartError = '';
   try {
@@ -328,6 +213,17 @@ export default function ZiWeiChart() {
   } catch (error) {
     chartError = error instanceof Error ? error.message : '出生日期无效，请返回检查输入。';
   }
+
+  const handleTargetDateChange = (event) => {
+    const nextValue = event.target.value;
+    const nextParams = new URLSearchParams(params);
+    if (nextValue) {
+      nextParams.set('targetDate', nextValue);
+    } else {
+      nextParams.delete('targetDate');
+    }
+    setParams(nextParams, { replace: true });
+  };
 
   if (!chart) {
     return (
@@ -357,6 +253,17 @@ export default function ZiWeiChart() {
           <h1 className={styles.title}>紫微斗数排盘</h1>
           <p className={styles.subtitle}>{chart.calendarText} {chart.dateText} · {chart.gender}命 · {chart.plateTypeText}</p>
         </div>
+        <label className={styles.horoscopeControl}>
+          <span>运限日期</span>
+          <input
+            type="date"
+            aria-label="运限目标日期"
+            min="1900-01-01"
+            max="2100-12-31"
+            value={chart.horoscopeDate}
+            onChange={handleTargetDateChange}
+          />
+        </label>
       </header>
 
       <div className={styles.frame}>

@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Seo from '../components/Seo.jsx';
+import AiReportText from '../components/AiReportText.jsx';
 import { CREDIT_COSTS } from '../data/creditPlans.js';
 import { useAccount } from '../hooks/useAccount.js';
+import { useAiReading } from '../hooks/useAiReading.js';
 import { buildCombinedReportChart } from '../utils/combinedReport.js';
 import { resolveBirthplaceLongitude } from '../utils/baziCalc.js';
 import { parseChinaWallDateTime, toChinaDateTimeInputValue } from '../utils/dateTime.js';
-import { apiErrorMessage, authHeaders } from '../utils/apiAuth.js';
 import styles from './CombinedReport.module.css';
 
 const SCOPE_OPTIONS = [
@@ -20,10 +21,6 @@ const SCOPE_OPTIONS = [
 
 function isValidDateTime(value) {
   return Boolean(value) && !Number.isNaN(parseChinaWallDateTime(value).getTime());
-}
-
-function paragraphKey(text, index) {
-  return `${index}-${text.slice(0, 16)}`;
 }
 
 function buildChart({ birthDateTime, gender, birthplace, castDateTime, question, scope }) {
@@ -72,7 +69,7 @@ function Snapshot({ chart }) {
 
 export default function CombinedReport() {
   const nowValue = useMemo(() => toChinaDateTimeInputValue(new Date()), []);
-  const { account, refreshAccount, session } = useAccount();
+  const { account } = useAccount();
   const [birthDateTime, setBirthDateTime] = useState('1990-05-08T12:00');
   const [gender, setGender] = useState('male');
   const [birthplace, setBirthplace] = useState('北京');
@@ -81,10 +78,8 @@ export default function CombinedReport() {
   const [scope, setScope] = useState('事业工作');
   const [style, setStyle] = useState('plain');
   const [depth, setDepth] = useState('brief');
-  const [status, setStatus] = useState('idle');
-  const [error, setError] = useState('');
-  const [result, setResult] = useState('');
   const [submittedChart, setSubmittedChart] = useState(null);
+  const { status, result, error, setError, isLoading, isStreaming, request } = useAiReading();
   const cost = CREDIT_COSTS.aiReading;
   const birthplaceInfo = resolveBirthplaceLongitude(birthplace);
 
@@ -100,7 +95,6 @@ export default function CombinedReport() {
   const submit = async (event) => {
     event.preventDefault();
     setError('');
-    setResult('');
 
     if (!account) {
       setError('请先登录后再生成报告。');
@@ -117,32 +111,15 @@ export default function CombinedReport() {
       return;
     }
 
-    setStatus('loading');
     setSubmittedChart(previewChart);
-
-    try {
-      const response = await fetch('/api/deepseek-reading', {
-        method: 'POST',
-        headers: authHeaders(session),
-        body: JSON.stringify({
-          domain: 'combined',
-          title: `双术合参：${question.trim().slice(0, 24)}`,
-          question: question.trim(),
-          style,
-          depth,
-          chart: previewChart,
-        }),
-      });
-      const data = await apiErrorMessage(response, '双术合参报告生成失败');
-
-      const text = data.text || '';
-      setResult(text);
-      setStatus('ready');
-      await refreshAccount();
-    } catch (err) {
-      setStatus('error');
-      setError(err.message || '双术合参报告生成失败');
-    }
+    await request({
+      domain: 'combined',
+      title: `双术合参：${question.trim().slice(0, 24)}`,
+      question: question.trim(),
+      style,
+      depth,
+      chart: previewChart,
+    }, { fallbackError: '双术合参报告生成失败' });
   };
 
   return (
@@ -263,8 +240,8 @@ export default function CombinedReport() {
             </p>
           )}
           {error && <p className={styles.error}>{error}</p>}
-          <button type="submit" disabled={status === 'loading'}>
-            {status === 'loading' ? '正在生成' : '生成双术合参报告'}
+          <button type="submit" disabled={isLoading}>
+            {isLoading ? '正在生成' : '生成双术合参报告'}
           </button>
         </section>
       </form>
@@ -283,11 +260,7 @@ export default function CombinedReport() {
             <Link to="/reports">查看历史</Link>
           </div>
           {submittedChart && <Snapshot chart={submittedChart} />}
-          <article className={styles.resultText}>
-            {result.split(/\n{2,}/).map((paragraph, index) => (
-              <p key={paragraphKey(paragraph, index)}>{paragraph}</p>
-            ))}
-          </article>
+          <AiReportText text={result} showCopy={!isStreaming} className={styles.resultText} />
         </section>
       )}
     </div>

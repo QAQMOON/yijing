@@ -4,6 +4,7 @@ const CHINA95_FORM_URL = 'https://p.china95.com/liuyao/index.asp';
 const CHINA95_RESULT_URL = 'https://p.china95.com/liuyao/liuyao.asp';
 const REQUEST_TIMEOUT_MS = 10000;
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const MAX_CACHE_ITEMS = 120;
 const READING_SECTIONS = ['总体', '事业', '经商', '求名', '出外', '婚恋', '决策'];
 const VALUE_TO_CHINA95_YAO = {
   6: '0',
@@ -131,18 +132,52 @@ function getCachedResult(key) {
   return cached.result;
 }
 
-function setCachedResult(key, result) {
-  responseCache.set(key, { createdAt: Date.now(), result });
+export function setCachedResult(key, result, cache = responseCache, maxItems = MAX_CACHE_ITEMS) {
+  if (cache.has(key)) {
+    cache.delete(key);
+  } else if (cache.size >= maxItems) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey !== undefined) cache.delete(oldestKey);
+  }
+  cache.set(key, { createdAt: Date.now(), result });
 }
 
-async function fetchWithTimeout(url, options) {
+export async function fetchArrayBufferWithTimeout(url, options, { fetchImpl = fetch, timeoutMs = REQUEST_TIMEOUT_MS } = {}) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let timedOut = false;
+  let timeoutId;
+  const abortPromise = new Promise((_, reject) => {
+    timeoutId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+      const abortError = new Error('电脑解卦响应超时，请稍后再试');
+      abortError.name = 'AbortError';
+      reject(abortError);
+    }, timeoutMs);
+  });
 
   try {
-    return await fetch(url, { ...options, signal: controller.signal });
+    const response = await Promise.race([
+      fetchImpl(url, { ...options, signal: controller.signal }),
+      abortPromise,
+    ]);
+    if (!response.ok) {
+      return { response, buffer: null };
+    }
+    const buffer = await Promise.race([
+      response.arrayBuffer(),
+      abortPromise,
+    ]);
+    return { response, buffer };
+  } catch (error) {
+    if (timedOut && error?.name !== 'AbortError') {
+      const abortError = new Error('电脑解卦响应超时，请稍后再试');
+      abortError.name = 'AbortError';
+      throw abortError;
+    }
+    throw error;
   } finally {
-    clearTimeout(timeout);
+    clearTimeout(timeoutId);
   }
 }
 
@@ -229,7 +264,7 @@ async function fetchChina95Reading(payload) {
   const cached = getCachedResult(body);
   if (cached) return cached;
 
-  const response = await fetchWithTimeout(CHINA95_RESULT_URL, {
+  const { response, buffer } = await fetchArrayBufferWithTimeout(CHINA95_RESULT_URL, {
     method: 'POST',
     headers: {
       'User-Agent': 'Mozilla/5.0 (compatible; YijingWisdom/1.0)',
@@ -245,7 +280,7 @@ async function fetchChina95Reading(payload) {
     throw new Error('电脑解卦暂时不可用，请稍后再试');
   }
 
-  const html = new TextDecoder('gb18030').decode(await response.arrayBuffer());
+  const html = new TextDecoder('gb18030').decode(buffer);
   const text = extractComputerReading(html);
   const result = {
     source: 'china95',

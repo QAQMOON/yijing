@@ -391,6 +391,8 @@ function buildUserPrompt(payload) {
       fiveElementsClass: chart.fiveElementsClass,
       lifePalace: chart.lifePalace,
       bodyPalace: chart.bodyPalace,
+      horoscopeDate: chart.horoscopeDate || '',
+      horoscopeDateText: chart.horoscopeDateText || '',
       horoscope: chart.horoscope,
       palaces: chart.palaces,
     }, null, 2);
@@ -446,14 +448,42 @@ function buildUserPrompt(payload) {
   }, null, 2);
 }
 
-async function fetchWithTimeout(url, options) {
+export async function fetchJsonWithTimeout(url, options, { fetchImpl = fetch, timeoutMs = REQUEST_TIMEOUT_MS } = {}) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let timedOut = false;
+  let timeoutId;
+  const abortPromise = new Promise((_, reject) => {
+    timeoutId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+      const abortError = new Error('上游响应超时，请稍后再试');
+      abortError.name = 'AbortError';
+      reject(abortError);
+    }, timeoutMs);
+  });
 
   try {
-    return await fetch(url, { ...options, signal: controller.signal });
+    const response = await Promise.race([
+      fetchImpl(url, { ...options, signal: controller.signal }),
+      abortPromise,
+    ]);
+    const data = await Promise.race([
+      response.json().catch((error) => {
+        if (timedOut || error?.name === 'AbortError') throw error;
+        return {};
+      }),
+      abortPromise,
+    ]);
+    return { response, data };
+  } catch (error) {
+    if (timedOut && error?.name !== 'AbortError') {
+      const abortError = new Error('上游响应超时，请稍后再试');
+      abortError.name = 'AbortError';
+      throw abortError;
+    }
+    throw error;
   } finally {
-    clearTimeout(timeout);
+    clearTimeout(timeoutId);
   }
 }
 
@@ -464,7 +494,7 @@ async function requestDeepSeek(payload) {
   }
 
   const model = process.env.DEEPSEEK_MODEL || 'deepseek-chat';
-  const response = await fetchWithTimeout(DEEPSEEK_URL, {
+  const { response, data } = await fetchJsonWithTimeout(DEEPSEEK_URL, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${apiKey}`,
@@ -480,7 +510,6 @@ async function requestDeepSeek(payload) {
     }),
   });
 
-  const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     console.error('[deepseek-reading] upstream error', data.error || response.status);
     throw new HttpError(502, 'upstream_error', 'AI 解读暂时不可用，请稍后再试');
