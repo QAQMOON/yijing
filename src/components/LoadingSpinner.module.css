@@ -23,6 +23,7 @@
 }
 
 .symbol span:nth-child(2) {
+  background: linear-gradient(90deg, var(--color-accent), var(--color-gold));
   animation-delay: 120ms;
 }
 

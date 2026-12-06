@@ -1,4 +1,4 @@
-﻿import { useParams, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import Seo from '../../components/Seo.jsx';
 import HexagramDisplay from '../../components/HexagramDisplay.jsx';
 import { HEXAGRAMS } from '../../data/hexagrams.js';
@@ -55,6 +55,22 @@ export default function HexagramDetail() {
           ))}
         </div>
       </div>
+
+      <nav className={styles.pager} aria-label="卦序切换">
+        {hex.id > 1 ? (
+          <Link to={`/liuyao/hexagram/${hex.id - 1}`} className={styles.pagerLink}>
+            <span>← 上一卦</span>
+            <strong>{getHexagramFullName(HEXAGRAMS[hex.id - 2])}</strong>
+          </Link>
+        ) : <span />}
+        <Link to="/liuyao/cast" className={styles.castLink}>在线起卦 ↗</Link>
+        {hex.id < 64 ? (
+          <Link to={`/liuyao/hexagram/${hex.id + 1}`} className={`${styles.pagerLink} ${styles.pagerNext}`}>
+            <span>下一卦 →</span>
+            <strong>{getHexagramFullName(HEXAGRAMS[hex.id])}</strong>
+          </Link>
+        ) : <span />}
+      </nav>
     </div>
   );
 }

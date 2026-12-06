@@ -40,6 +40,24 @@ const FEATURE_MATRIX = [
     variant: 'wide',
   },
   {
+    icon: '壬',
+    title: '大六壬',
+    description: '以月将加时排天地盘，展示四课、三传与十二天将，辅助课体研习。',
+    to: '/daliuren',
+    meta: '免费排盘',
+    tags: ['天地盘', '四课三传'],
+    variant: 'half',
+  },
+  {
+    icon: '奇',
+    title: '奇门遁甲',
+    description: '时家转盘拆补法定局，完整呈现九宫、八门、九星、八神与天地盘干。',
+    to: '/qimen',
+    meta: '免费排盘',
+    tags: ['时家转盘', '九宫盘'],
+    variant: 'half',
+  },
+  {
     icon: '合',
     title: '双术合参',
     description: '八字看长期结构，六爻看当下问题，紫微后续扩展。',
@@ -81,7 +99,7 @@ export default function Home() {
     <div className={styles.home}>
       <Seo
         title="易解 · 古籍依据 AI 解读"
-        description="易解提供免费排盘、古籍依据、AI 解读、积分账户与报告历史，覆盖六爻、八字、紫微斗数与双术合参。"
+        description="易解提供免费排盘、古籍依据、AI 解读、积分账户与报告历史，覆盖六爻、八字、紫微斗数、大六壬、奇门遁甲与双术合参。"
         path="/"
       />
 
@@ -101,7 +119,7 @@ export default function Home() {
               <span>乾</span><i /><b>天地人</b><i /><span>坤</span>
             </div>
             <p className={styles.heroLead}>
-              先把盘排清楚，再谈判断。六爻、八字、紫微与合参报告，共用一套可回看、可核对的资料结构。
+              先把盘排清楚，再谈判断。六爻、八字、紫微、大六壬、奇门与合参报告，共用一套可回看、可核对的资料结构。
             </p>
             <div className={styles.heroActions}>
               <Link to="/liuyao/cast" className={styles.primaryAction}>

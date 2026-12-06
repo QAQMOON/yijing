@@ -25,6 +25,10 @@
   grid-row: span 2;
 }
 
+.card[data-variant='half'] {
+  grid-column: span 6;
+}
+
 .card[data-variant='medium'] {
   grid-column: span 5;
 }
@@ -36,18 +40,16 @@
 .core {
   position: relative;
   display: flex;
-  min-height: 20rem;
+  min-height: 18.5rem;
   height: 100%;
   overflow: hidden;
-  padding: clamp(1.5rem, 3.5vw, 2.6rem);
+  padding: clamp(1.45rem, 3.2vw, 2.35rem);
   flex-direction: column;
   border-radius: var(--radius-xl);
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--color-gold) 3.8%, transparent 96.2%) 1px, transparent 1px),
-    linear-gradient(color-mix(in srgb, var(--color-gold) 3.5%, transparent 96.5%) 1px, transparent 1px),
-    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--color-accent) 12%, transparent 88%), transparent 13rem),
-    var(--color-surface-strong);
-  background-size: 3rem 3rem, 3rem 3rem, auto, auto;
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--color-accent) 10%, transparent 90%), transparent 14rem),
+    radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--color-gold) 9%, transparent 91%), transparent 13rem),
+    linear-gradient(160deg, var(--color-surface-strong) 0%, color-mix(in srgb, var(--color-bg-light) 84%, var(--color-bg) 16%) 100%);
   box-shadow: var(--shadow-inset);
 }
 
@@ -86,7 +88,11 @@
   border-color: color-mix(in srgb, var(--color-accent) 34%, var(--color-border-strong) 66%);
   color: var(--color-text-primary);
   box-shadow: var(--shadow-float);
-  transform: translateY(-0.45rem);
+  transform: translateY(-0.4rem);
+}
+
+.card:active {
+  transform: translateY(-0.12rem) scale(0.992);
 }
 
 .card:hover .core::before {
@@ -110,8 +116,8 @@
 
 .icon {
   display: inline-grid;
-  width: 3.35rem;
-  height: 3.35rem;
+  width: 3.2rem;
+  height: 3.2rem;
   place-items: center;
   border: 1px solid rgba(255, 248, 238, 0.18);
   border-radius: 0.62rem;
@@ -123,20 +129,23 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     0 12px 30px color-mix(in srgb, var(--color-text-primary) 15%, transparent 85%);
   font-family: var(--font-display);
-  font-size: 1.45rem;
+  font-size: 1.4rem;
   line-height: 1;
   transform: rotate(-2deg);
-  transition: transform var(--duration-normal) var(--ease-premium);
+  transition: transform var(--duration-normal) var(--ease-premium), background-color var(--duration-fast) var(--ease-premium);
 }
 
 .card:hover .icon {
-  transform: rotate(0deg) scale(1.04);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.14), transparent 48%),
+    var(--color-accent);
+  transform: rotate(0deg) scale(1.05);
 }
 
 .meta {
   position: relative;
   z-index: 1;
-  padding: 0.38rem 0.7rem;
+  padding: 0.36rem 0.68rem;
   border: 1px solid var(--color-border);
   border-radius: 0.55rem;
   background: color-mix(in srgb, var(--color-surface) 82%, transparent 18%);
@@ -151,14 +160,14 @@
   z-index: 1;
   max-width: 34rem;
   margin-top: auto;
-  padding-top: 4.5rem;
+  padding-top: 3.5rem;
 }
 
 .title {
-  margin-bottom: 0.8rem;
+  margin-bottom: 0.65rem;
   color: var(--color-text-primary);
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 3vw, 2.65rem);
+  font-size: clamp(1.55rem, 2.5vw, 2.25rem);
   font-weight: 500;
   letter-spacing: 0.045em;
 }

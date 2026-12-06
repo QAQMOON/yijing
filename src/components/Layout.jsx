@@ -4,6 +4,7 @@ import Header from './Header.jsx';
 import Footer from './Footer.jsx';
 import BottomNav from './BottomNav.jsx';
 import PwaInstallPrompt from './PwaInstallPrompt.jsx';
+import RouteTransitionBar from './RouteTransitionBar.jsx';
 import styles from './Layout.module.css';
 
 const MotionOrnaments = lazy(() => import('./MotionOrnaments.jsx'));
@@ -33,6 +34,7 @@ export default function Layout({ children }) {
     || pathname === '/daliuren/display'
     || pathname === '/qimen/display'
     || pathname.startsWith('/liuyao/reading/');
+  const useQuietTransition = isCompactChartRoute || isChartResult;
 
   useEffect(() => {
     const root = mainRef.current;
@@ -102,6 +104,7 @@ export default function Layout({ children }) {
   return (
     <div className={styles.layout}>
       <ScrollToTop />
+      <RouteTransitionBar />
       <Suspense fallback={null}>
         <MotionOrnaments />
       </Suspense>
@@ -112,7 +115,9 @@ export default function Layout({ children }) {
         ref={mainRef}
         className={`${styles.main} ${isChartResult ? styles.chartResultMain : ''} ${isCompactChartRoute ? styles.compactChartMain : ''} ${isZiweiResult ? styles.ziweiResultMain : ''}`}
       >
-        {children}
+        <div key={pathname} className={useQuietTransition ? styles.pageStageQuiet : styles.pageStage}>
+          {children}
+        </div>
       </main>
       <Footer />
       <PwaInstallPrompt />

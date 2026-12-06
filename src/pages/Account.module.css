@@ -239,33 +239,36 @@
 
 /* Account surfaces use the language of ledgers and seals. */
 .page { max-width: 1080px; }
-.loginPanel { position: relative; min-height: 33rem; overflow: hidden; padding: clamp(2rem, 6vw, 5rem); border-color: var(--color-border-strong); border-radius: var(--radius-xl); background: var(--color-surface-strong); box-shadow: var(--shadow-float), var(--shadow-inset); }
-.loginPanel::before { content: '簿'; position: absolute; left: -0.12em; bottom: -0.35em; color: color-mix(in srgb, var(--color-metal) 6%, transparent 94%); font-family: var(--font-display); font-size: clamp(17rem, 35vw, 28rem); line-height: 1; transform: rotate(7deg); }
+.loginPanel { position: relative; min-height: 26rem; overflow: hidden; padding: clamp(1.85rem, 5vw, 3.8rem); border-color: var(--color-border-strong); border-radius: var(--radius-xl); background: radial-gradient(circle at 92% 10%, color-mix(in srgb, var(--color-accent) 9%, transparent 91%), transparent 20rem), var(--color-surface-strong); box-shadow: var(--shadow-float), var(--shadow-inset); }
+.loginPanel::before { content: '簿'; position: absolute; left: -0.1em; bottom: -0.32em; color: color-mix(in srgb, var(--color-metal) 6%, transparent 94%); font-family: var(--font-display); font-size: clamp(14rem, 28vw, 22rem); line-height: 1; transform: rotate(7deg); pointer-events: none; }
 .loginPanel > * { position: relative; z-index: 1; }
 .kicker { letter-spacing: 0.24em; }
-.lead { max-width: 28rem; line-height: 1.95; }
-.loginPanel h1, .summaryPanel h1 { font-family: var(--font-display); font-size: clamp(3rem, 7vw, 5.4rem); font-weight: 500; }
+.lead { max-width: 28rem; line-height: 1.9; }
+.loginPanel h1, .summaryPanel h1 { font-family: var(--font-display); font-size: clamp(2.4rem, 5vw, 3.9rem); font-weight: 500; line-height: 1.12; margin-bottom: 0.65rem; }
 .form { padding: 1.4rem; border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--color-bg) 33%, var(--color-surface-strong) 67%); box-shadow: var(--shadow-soft), var(--shadow-inset); }
 .field span { color: var(--color-accent-dark); font-family: var(--font-heading); letter-spacing: 0.06em; }
-.field input { min-height: 3.1rem; border-radius: var(--radius-sm); background: var(--color-surface-strong); }
-.primaryButton, .secondaryButton { min-height: 3rem; border-radius: var(--radius-pill); letter-spacing: 0.05em; }
+.field input { min-height: 3rem; border-radius: var(--radius-sm); background: var(--color-surface-strong); }
+.primaryButton, .secondaryButton { min-height: 2.95rem; border-radius: var(--radius-pill); letter-spacing: 0.05em; }
 .primaryButton { border-color: var(--color-accent-dark); background: var(--color-accent-dark); }
 .primaryButton:hover { box-shadow: 0 12px 28px color-mix(in srgb, var(--color-accent) 22%, transparent 78%); transform: translateY(-2px); }
 
 .accountGrid { grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); gap: 1rem; }
 .summaryPanel, .usagePanel, .ledgerPanel { border-color: var(--color-border-strong); border-radius: var(--radius-lg); background: var(--color-surface-strong); box-shadow: var(--shadow-soft), var(--shadow-inset); }
-.summaryPanel { position: sticky; top: 7.5rem; overflow: hidden; padding: 2rem; }
-.summaryPanel::after { content: '易'; position: absolute; right: -0.12em; bottom: -0.34em; color: color-mix(in srgb, var(--color-accent) 5%, transparent 95%); font-family: var(--font-display); font-size: 12rem; line-height: 1; }
+.summaryPanel { position: sticky; top: 7.2rem; overflow: hidden; padding: 1.85rem; }
+.summaryPanel::after { content: '易'; position: absolute; right: -0.12em; bottom: -0.34em; color: color-mix(in srgb, var(--color-accent) 5%, transparent 95%); font-family: var(--font-display); font-size: 11rem; line-height: 1; pointer-events: none; }
 .summaryPanel > * { position: relative; z-index: 1; }
-.creditBox { padding: 1.4rem; border-color: var(--color-border-strong); border-radius: var(--radius-md); background: color-mix(in srgb, var(--color-bg-dark) 48%, var(--color-surface-strong) 52%); }
-.creditBox strong { font-family: var(--font-display); font-size: 3.7rem; font-weight: 500; }
-.usagePanel { gap: 0; padding: 2rem; }
-.usagePanel h2, .ledgerPanel h2 { margin-bottom: 1rem; font-family: var(--font-display); font-size: 1.8rem; font-weight: 500; }
-.usageItem { padding: 1rem 0; border: 0; border-bottom: 1px solid var(--color-border); border-radius: 0; background: transparent; }
+.creditBox { padding: 1.35rem; border-color: var(--color-border-strong); border-radius: var(--radius-md); background: color-mix(in srgb, var(--color-bg-dark) 48%, var(--color-surface-strong) 52%); }
+.creditBox strong { font-family: var(--font-display); font-size: 3.4rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.usagePanel { gap: 0; padding: 1.85rem; }
+.usagePanel h2, .ledgerPanel h2 { margin-bottom: 1rem; font-family: var(--font-display); font-size: 1.65rem; font-weight: 500; }
+.usageItem { padding: 0.9rem 0.5rem; border: 0; border-bottom: 1px solid var(--color-border); border-radius: var(--radius-xs); background: transparent; transition: background-color var(--duration-fast) var(--ease-premium); }
+.usageItem:hover { background: color-mix(in srgb, var(--color-bg) 32%, transparent 68%); }
 .usageItem:last-child { border-bottom: 0; }
-.ledgerPanel { padding: 2rem; }
+.ledgerPanel { padding: 1.85rem; }
 .ledgerList { gap: 0; border-top: 1px solid var(--color-border); }
-.ledgerRow { padding: 1rem 0; border: 0; border-bottom: 1px solid var(--color-border); border-radius: 0; background: transparent; }
+.ledgerRow { padding: 0.9rem 0.5rem; border: 0; border-bottom: 1px solid var(--color-border); border-radius: var(--radius-xs); background: transparent; transition: background-color var(--duration-fast) var(--ease-premium); }
+.ledgerRow:hover { background: color-mix(in srgb, var(--color-bg) 32%, transparent 68%); }
+.ledgerAmount { font-variant-numeric: tabular-nums; }
 
 @media (max-width: 820px) {
   .loginPanel { min-height: auto; border-radius: var(--radius-lg); }
