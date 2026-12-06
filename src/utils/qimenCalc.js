@@ -15,26 +15,27 @@ const PALACES = [
 ];
 
 const GRID_POSITIONS = [4, 9, 2, 3, 5, 7, 8, 1, 6];
-const DOOR_HOME = {
-  休门: 1,
-  生门: 8,
-  伤门: 3,
-  杜门: 4,
-  景门: 9,
-  死门: 2,
-  惊门: 7,
-  开门: 6,
+const OUTER_RING = [1, 8, 3, 4, 9, 2, 7, 6];
+const DOOR_BY_HOME = {
+  1: '休门',
+  8: '生门',
+  3: '伤门',
+  4: '杜门',
+  9: '景门',
+  2: '死门',
+  7: '惊门',
+  6: '开门',
 };
-const STAR_HOME = {
-  天蓬: 1,
-  天任: 8,
-  天冲: 3,
-  天辅: 4,
-  天英: 9,
-  天芮: 2,
-  天柱: 7,
-  天心: 6,
-  天禽: 5,
+const STAR_BY_HOME = {
+  1: '天蓬',
+  8: '天任',
+  3: '天冲',
+  4: '天辅',
+  9: '天英',
+  2: '天芮',
+  7: '天柱',
+  6: '天心',
+  5: '天禽',
 };
 const GODS = ['值符', '腾蛇', '太阴', '六合', '白虎', '玄武', '九地', '九天'];
 const QIYI = ['戊', '己', '庚', '辛', '壬', '癸', '丁', '丙', '乙'];
@@ -57,7 +58,7 @@ const TERM_YUAN_JU = {
   清明: [4, 1, 7],
   谷雨: [5, 2, 8],
   立夏: [4, 1, 7],
-  小满: [5, 1, 8],
+  小满: [5, 2, 8],
   芒种: [6, 3, 9],
   夏至: [9, 3, 6],
   小暑: [8, 2, 5],
@@ -90,6 +91,10 @@ function movePalace(pos, steps, direction) {
   const index = pos - 1;
   const next = direction === '阳遁' ? index + steps : index - steps;
   return mod(next, 9) + 1;
+}
+
+function outerPalace(pos) {
+  return pos === 5 ? 2 : pos;
 }
 
 function toDateFromSolar(solar) {
@@ -141,6 +146,7 @@ function getXunInfo(hourPillar) {
     head: `甲${headBranch}`,
     headBranch,
     chiefStem: XUN_HEAD_STEM[headBranch] || '戊',
+    offset: index - start,
     voidBranches: `${BRANCHES[(start + 10) % 12]}、${BRANCHES[(start + 11) % 12]}`,
   };
 }
@@ -156,22 +162,53 @@ function buildEarthPlate(ju, direction) {
   }, {});
 }
 
-function placeByHome(map, dutyHome, dutyTarget, direction) {
-  const steps = direction === '阳遁'
-    ? mod(dutyTarget - dutyHome, 9)
-    : mod(dutyHome - dutyTarget, 9);
+function rotateOuterStars(fromOuterPos, toOuterPos, earthByPos) {
+  const fromIdx = OUTER_RING.indexOf(fromOuterPos);
+  const toIdx = OUTER_RING.indexOf(toOuterPos);
+  const shift = mod(toIdx - fromIdx, OUTER_RING.length);
+  const starsByPos = {};
+  const heavenStemByPos = {};
+  const carriedStarByPos = {};
+  const carriedStemByPos = {};
 
-  return Object.entries(map).reduce((acc, [name, home]) => {
-    acc[name] = movePalace(home, steps, direction);
-    return acc;
-  }, {});
+  OUTER_RING.forEach((homePos, homeIdx) => {
+    const destPos = OUTER_RING[mod(homeIdx + shift, OUTER_RING.length)];
+    starsByPos[destPos] = STAR_BY_HOME[homePos];
+    heavenStemByPos[destPos] = earthByPos[homePos];
+    if (homePos === 2) {
+      carriedStarByPos[destPos] = STAR_BY_HOME[5];
+      carriedStemByPos[destPos] = earthByPos[5];
+    }
+  });
+
+  return { starsByPos, heavenStemByPos, carriedStarByPos, carriedStemByPos };
 }
 
-function buildGodPlate(dutyTarget, direction) {
-  return GODS.reduce((acc, god, index) => {
-    acc[god] = movePalace(dutyTarget, index, direction);
-    return acc;
-  }, {});
+function rotateOuterDoors(fromOuterPos, toOuterPos) {
+  const fromIdx = OUTER_RING.indexOf(fromOuterPos);
+  const toIdx = OUTER_RING.indexOf(toOuterPos);
+  const shift = mod(toIdx - fromIdx, OUTER_RING.length);
+  const doorsByPos = {};
+
+  OUTER_RING.forEach((homePos, homeIdx) => {
+    const destPos = OUTER_RING[mod(homeIdx + shift, OUTER_RING.length)];
+    doorsByPos[destPos] = DOOR_BY_HOME[homePos];
+  });
+
+  return doorsByPos;
+}
+
+function buildGodPlate(starTargetOuterPos, direction) {
+  const startIdx = OUTER_RING.indexOf(starTargetOuterPos);
+  const godsByPos = {};
+
+  GODS.forEach((god, index) => {
+    const offset = direction === '阳遁' ? index : -index;
+    const destPos = OUTER_RING[mod(startIdx + offset, OUTER_RING.length)];
+    godsByPos[destPos] = god;
+  });
+
+  return godsByPos;
 }
 
 function invert(map) {
@@ -197,10 +234,10 @@ export function calculateQiMen(date = new Date()) {
   const chinaDate = dateFromChinaWallTime(parts.year, parts.month, parts.day, parts.hour, parts.minute);
   const terms = getTerms(chinaDate);
   const termName = terms.previous?.name || '小满';
-  const yuanIndex = getYuanByDay(getDayPillar(chinaDate));
+  const dayPillar = getDayPillar(chinaDate);
+  const yuanIndex = getYuanByDay(dayPillar);
   const direction = YANG_TERMS.has(termName) ? '阳遁' : '阴遁';
   const ju = TERM_YUAN_JU[termName]?.[yuanIndex] || 1;
-  const dayPillar = getDayPillar(chinaDate);
   const hourPillar = getHourPillar(dayPillar.stem, parts.hour);
   const yearPillar = getYearPillar(chinaDate);
   const lunar = Solar.fromYmdHms(parts.year, parts.month, parts.day, parts.hour, parts.minute, 0).getLunar();
@@ -211,30 +248,51 @@ export function calculateQiMen(date = new Date()) {
   };
   const xun = getXunInfo(hourPillar);
   const earthPlate = buildEarthPlate(ju, direction);
-  const dutyTarget = palaceOfStem(xun.chiefStem, earthPlate);
-  const dutyStar = Object.entries(STAR_HOME).find(([, pos]) => pos === dutyTarget)?.[0] || '天禽';
-  const dutyDoor = Object.entries(DOOR_HOME).find(([, pos]) => pos === dutyTarget)?.[0] || '休门';
-  const starPlate = placeByHome(STAR_HOME, STAR_HOME[dutyStar], dutyTarget, direction);
-  const doorPlate = placeByHome(DOOR_HOME, DOOR_HOME[dutyDoor], dutyTarget, direction);
-  const godPlate = buildGodPlate(dutyTarget, direction);
-  const starsByPos = invert(starPlate);
-  const doorsByPos = invert(doorPlate);
-  const godsByPos = invert(godPlate);
-  const stemsByPos = invert(earthPlate);
+  const earthByPos = invert(earthPlate);
+
+  const xunPalace = palaceOfStem(xun.chiefStem, earthPlate);
+  const effectiveXunPalace = outerPalace(xunPalace);
+  const dutyStar = STAR_BY_HOME[xunPalace];
+  const dutyDoor = DOOR_BY_HOME[effectiveXunPalace];
+
+  const effectiveHourStem = hourPillar.stem === '甲' ? xun.chiefStem : hourPillar.stem;
+  const starRawTarget = palaceOfStem(effectiveHourStem, earthPlate);
+  const starTarget = outerPalace(starRawTarget);
+
+  const doorRawTarget = movePalace(xunPalace, xun.offset, direction);
+  const doorTarget = outerPalace(doorRawTarget);
+
+  const {
+    starsByPos,
+    heavenStemByPos,
+    carriedStarByPos,
+    carriedStemByPos,
+  } = rotateOuterStars(effectiveXunPalace, starTarget, earthByPos);
+  const doorsByPos = rotateOuterDoors(effectiveXunPalace, doorTarget);
+  const godsByPos = buildGodPlate(starTarget, direction);
+
   const palaces = GRID_POSITIONS.map((pos) => {
     const palace = palaceByPos(pos);
+    const earthStem = earthByPos[pos] || '';
+    const heavenStem = heavenStemByPos[pos] || '';
+    const carriedStem = carriedStemByPos[pos] || '';
+    const carriedStar = carriedStarByPos[pos] || '';
     return {
       ...palace,
       star: starsByPos[pos] || '',
+      carriedStar,
       door: doorsByPos[pos] || '',
       god: godsByPos[pos] || '',
-      stem: stemsByPos[pos] || '',
+      heavenStem,
+      earthStem,
+      carriedStem,
+      stem: heavenStem || earthStem,
     };
   });
 
   return {
     date: chinaDate,
-    method: '简化转盘法',
+    method: '时家转盘（拆补法）',
     direction,
     ju,
     yuan: YUAN_NAMES[yuanIndex],
@@ -248,10 +306,13 @@ export function calculateQiMen(date = new Date()) {
       hour: hourPillar,
     },
     xun,
+    xunPalace,
     dutyStar,
     dutyDoor,
     dutyStem: xun.chiefStem,
-    dutyTarget,
+    dutyTarget: starTarget,
+    starTarget,
+    doorTarget,
     palaces,
     termText: {
       previous: formatTerm(terms.previous),

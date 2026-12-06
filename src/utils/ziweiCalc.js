@@ -158,9 +158,38 @@ function buildAstrolabe(options) {
   return astro.withOptions(common);
 }
 
+function parseSolarDateParts(value) {
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return null;
+    const parts = getDatePartsInTimeZone(value, 'Asia/Shanghai');
+    return { year: parts.year, month: parts.month, day: parts.day };
+  }
+  const match = String(value || '').trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (!Number.isInteger(year) || year < 1900 || year > 2100) return null;
+  if (!Number.isInteger(month) || month < 1 || month > 12) return null;
+  const maxDay = new Date(year, month, 0).getDate();
+  if (!Number.isInteger(day) || day < 1 || day > maxDay) return null;
+  return { year, month, day };
+}
+
+function compareDateParts(left, right) {
+  if (left.year !== right.year) return left.year - right.year;
+  if (left.month !== right.month) return left.month - right.month;
+  return left.day - right.day;
+}
+
+function toIsoDate({ year, month, day }) {
+  return `${year}-${pad(month)}-${pad(day)}`;
+}
+
 export function calculateZiWei(options = {}) {
   const now = new Date();
   const nowParts = getDatePartsInTimeZone(now, 'Asia/Shanghai');
+  const hasExplicitTargetDate = options.targetDate !== undefined && options.targetDate !== null && String(options.targetDate).trim() !== '';
   const normalized = {
     calendar: options.calendar || 'solar',
     year: Number(options.year ?? nowParts.year),
@@ -172,19 +201,41 @@ export function calculateZiWei(options = {}) {
     isLeapMonth: options.isLeapMonth === true || options.isLeapMonth === 'true',
     fixLeap: options.fixLeap !== false && options.fixLeap !== 'false',
     astroType: options.astroType || 'heaven',
+    targetDate: hasExplicitTargetDate ? options.targetDate : '',
   };
   const validationError = validateZiWeiInput(normalized);
   if (validationError) throw new RangeError(validationError);
 
+  const requestedTarget = hasExplicitTargetDate
+    ? parseSolarDateParts(options.targetDate)
+    : { year: nowParts.year, month: nowParts.month, day: nowParts.day };
+  if (!requestedTarget) {
+    throw new RangeError('运限目标日期无效，请选择 1900–2100 年之间的有效公历日期。');
+  }
+
   const astrolabe = buildAstrolabe(normalized);
-  const horoscope = astrolabe.horoscope(astrolabe.solarDate, hourToTimeIndex(normalized.hour));
+  const birthParts = parseSolarDateParts(astrolabe.solarDate);
+  const horoscopeClampedToBirth = Boolean(birthParts && compareDateParts(requestedTarget, birthParts) < 0);
+  const effectiveTarget = horoscopeClampedToBirth ? birthParts : requestedTarget;
+  const horoscopeTimeIndex = horoscopeClampedToBirth
+    ? hourToTimeIndex(normalized.hour)
+    : hasExplicitTargetDate
+      ? hourToTimeIndex(options.targetHour ?? 12)
+      : hourToTimeIndex(nowParts.hour);
+  const horoscope = astrolabe.horoscope(toDateString(effectiveTarget), horoscopeTimeIndex);
   const palaces = astrolabe.palaces.map((palace) => mapPalace(palace, horoscope));
 
   return {
-    input: normalized,
+    input: {
+      ...normalized,
+      targetDate: toIsoDate(effectiveTarget),
+    },
     calendarText: normalized.calendar === 'lunar' ? '农历' : '公历',
     dateText: `${toDisplayDate(normalized)} ${pad(normalized.hour)}:${pad(normalized.minute)}`,
     plateTypeText: LUCK_LABELS[normalized.astroType] || '天盘',
+    horoscopeDate: toIsoDate(effectiveTarget),
+    horoscopeDateText: toDisplayDate(effectiveTarget),
+    horoscopeClampedToBirth,
     gender: astrolabe.gender,
     solarDate: astrolabe.solarDate,
     lunarDate: astrolabe.lunarDate,
@@ -229,5 +280,6 @@ export function paramsToZiWeiOptions(params) {
     isLeapMonth: params.get('isLeapMonth') === 'true',
     fixLeap: params.get('fixLeap') !== 'false',
     astroType: params.get('astroType') || 'heaven',
+    targetDate: params.get('targetDate') || '',
   };
 }

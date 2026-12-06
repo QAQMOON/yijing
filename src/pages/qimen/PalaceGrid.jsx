@@ -43,7 +43,7 @@ export default function PalaceGrid() {
         <section className={styles.metaPanel} aria-label="奇门排盘信息">
           <MetaRow label="算法">
             <strong>{chart.method}</strong>
-            <span>按公历时间起局，局数与转盘布盘采用当前简化规则。</span>
+            <span>按拆补法起局，值符随时干、值使随时支、中五寄坤二。</span>
           </MetaRow>
           <MetaRow label="时间">
             <strong>{formatDateTimeCN(date)}（北京时间 UTC+8）</strong>
@@ -59,7 +59,7 @@ export default function PalaceGrid() {
           </MetaRow>
           <MetaRow label="旬空">
             <strong>{chart.xun.voidBranches}</strong>
-            <span>{chart.xun.head}旬首为{chart.xun.chiefStem}</span>
+            <span>{chart.xun.head}旬首为{chart.xun.chiefStem}（原落{chart.xunPalace}宫）</span>
           </MetaRow>
           <MetaRow label="节气">
             <span>上一节气：{chart.termText.previous}</span>
@@ -68,34 +68,44 @@ export default function PalaceGrid() {
           <MetaRow label="局盘">
             <strong>{chart.termName}{chart.yuan}</strong>
             <strong>{chart.direction}{chart.ju}局</strong>
-            <span>值符{chart.dutyStar}落{chart.dutyTarget}宫</span>
-            <span>值使{chart.dutyDoor}落{chart.dutyTarget}宫</span>
+            <span>值符{chart.dutyStar}落{chart.starTarget}宫</span>
+            <span>值使{chart.dutyDoor}落{chart.doorTarget}宫</span>
           </MetaRow>
         </section>
 
         <div className={styles.grid} role="img" aria-label="奇门遁甲九宫盘">
-          {chart.palaces.map((palace) => (
-            <div key={palace.pos} className={`${styles.palace} ${palace.pos === 5 ? styles.center : ''}`}>
-              <div className={styles.palaceHeader}>
-                <span className={styles.palaceName}>{palace.name}{palace.pos === 5 ? '宫' : ''}</span>
-                <span className={styles.palaceNum}>{palace.pos} · {palace.direction}</span>
-              </div>
-              <div className={styles.palaceBody}>
-                <div className={styles.mainLine}>
-                  <strong>{palace.god || '无'}</strong>
-                  <strong>{palace.star || '无'}</strong>
+          {chart.palaces.map((palace) => {
+            const starLabel = palace.pos === 5
+              ? '寄坤二'
+              : palace.carriedStar
+                ? `${palace.star}·禽`
+                : (palace.star || '无');
+            const stemPair = palace.pos === 5
+              ? `地${palace.earthStem || '无'}`
+              : `${palace.heavenStem}${palace.carriedStem ? `(${palace.carriedStem})` : ''}/${palace.earthStem}`;
+            return (
+              <div key={palace.pos} className={`${styles.palace} ${palace.pos === 5 ? styles.center : ''}`}>
+                <div className={styles.palaceHeader}>
+                  <span className={styles.palaceName}>{palace.name}{palace.pos === 5 ? '宫' : ''}</span>
+                  <span className={styles.palaceNum}>{palace.pos} · {palace.direction}</span>
                 </div>
-                <div className={styles.mainLine}>
-                  <span>{palace.door || '无'}</span>
-                  <span className={styles.stem}>{palace.stem || '无'}</span>
+                <div className={styles.palaceBody}>
+                  <div className={styles.mainLine}>
+                    <strong>{palace.god || (palace.pos === 5 ? '中五' : '无')}</strong>
+                    <strong>{starLabel}</strong>
+                  </div>
+                  <div className={styles.mainLine}>
+                    <span>{palace.door || (palace.pos === 5 ? '寄二' : '无')}</span>
+                    <span className={styles.stem}>{palace.pos === 5 ? palace.earthStem : palace.heavenStem}</span>
+                  </div>
+                  <div className={styles.detailRow}><span>神</span><b>{palace.god || '—'}</b></div>
+                  <div className={styles.detailRow}><span>门</span><b>{palace.door || '—'}</b></div>
+                  <div className={styles.detailRow}><span>星</span><b>{starLabel}</b></div>
+                  <div className={styles.detailRow}><span>天/地</span><b>{stemPair}</b></div>
                 </div>
-                <div className={styles.detailRow}><span>神</span><b>{palace.god || '无'}</b></div>
-                <div className={styles.detailRow}><span>门</span><b>{palace.door || '无'}</b></div>
-                <div className={styles.detailRow}><span>星</span><b>{palace.star || '无'}</b></div>
-                <div className={styles.detailRow}><span>仪</span><b>{palace.stem || '无'}</b></div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

@@ -52,4 +52,53 @@ assert.match(validateZiWeiInput({ calendar: 'solar', year: 2024, month: 2, day: 
 assert.match(validateZiWeiInput({ calendar: 'solar', year: 2024, month: 0, day: 10, hour: 3 }), /有效的月份/);
 assert.throws(() => calculateZiWei({ calendar: 'solar', year: 2024, month: 0, day: 10, hour: 3 }), /有效的月份/);
 
+// Horoscope should use explicit targetDate (and default to today rather than birth date).
+const target2026 = calculateZiWei({
+  calendar: 'solar',
+  year: 1990,
+  month: 5,
+  day: 8,
+  hour: 12,
+  minute: 0,
+  gender: 'male',
+  targetDate: '2026-12-06',
+});
+assert.equal(target2026.horoscopeDate, '2026-12-06');
+assert.equal(target2026.horoscopeDateText, '2026年12月6日');
+assert.equal(target2026.horoscopeClampedToBirth, false);
+assert.equal(`${target2026.horoscope.decadal.heavenlyStem}${target2026.horoscope.decadal.earthlyBranch}`, '戊寅');
+assert.equal(`${target2026.horoscope.yearly.heavenlyStem}${target2026.horoscope.yearly.earthlyBranch}`, '丙午');
+assert.equal(target2026.horoscope.age.nominalAge, 37);
+
+const defaultTarget = calculateZiWei({
+  calendar: 'solar',
+  year: 1990,
+  month: 5,
+  day: 8,
+  hour: 12,
+  minute: 0,
+  gender: 'male',
+});
+assert.notEqual(defaultTarget.horoscopeDate, '1990-05-08');
+assert.ok(defaultTarget.horoscope.age.nominalAge > 1);
+
+const beforeBirth = calculateZiWei({
+  calendar: 'solar',
+  year: 1990,
+  month: 5,
+  day: 8,
+  hour: 12,
+  minute: 0,
+  gender: 'male',
+  targetDate: '1985-01-01',
+});
+assert.equal(beforeBirth.horoscopeClampedToBirth, true);
+assert.equal(beforeBirth.horoscopeDate, '1990-05-08');
+assert.equal(beforeBirth.horoscope.age.nominalAge, 1);
+
+assert.throws(
+  () => calculateZiWei({ calendar: 'solar', year: 1990, month: 5, day: 8, hour: 12, targetDate: '2026-02-30' }),
+  /运限目标日期无效/,
+);
+
 console.log('ziweiCalc unit tests passed');

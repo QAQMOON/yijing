@@ -68,7 +68,7 @@ export default function QiMenHome() {
     <div className={styles.page}>
       <Seo
         title="奇门遁甲排盘 · 八门九星九宫 · 易解"
-        description="易解奇门遁甲工具按公历时间生成简化转盘九宫盘，展示阴阳遁、局数、八门、九星与八神。"
+        description="易解奇门遁甲工具按公历时间以时家转盘（拆补法）排九宫盘，展示阴阳遁、局数、八门、九星、八神与天地盘三奇六仪。"
         path="/qimen"
       />
       <h1 className={styles.title}>奇门遁甲</h1>
@@ -79,7 +79,7 @@ export default function QiMenHome() {
         阳遁阴遁各九局，共十八局。定方位，择时机，趋吉避凶，运筹帷幄。
       </p>
       <p className={styles.desc}>
-        当前提供按公历时间起局的简化转盘规则。飞盘、按四柱起局和超接置闰尚未实现，暂不提供选择。时间按北京时间（UTC+8）解释。
+        当前采用时家转盘（拆补法，中五寄坤二），按公历北京时间（UTC+8）起局。飞盘、按四柱起局与超接置闰暂未开放选择。
       </p>
 
       <form className={styles.panel} onSubmit={submit}>
