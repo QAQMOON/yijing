@@ -70,12 +70,18 @@ try {
   };
 
   const localPlugin = localApiPlugin({ deepseekApiKey: '' });
-  for (const pathname of ['/api/metaphysics', '/api/deepseek-reading']) {
-    const response = await invoke(localPlugin, pathname);
-    assert.equal(response.statusCode, 503, `${pathname} should fail closed without an upstream`);
-    assert.equal(JSON.parse(response.body).error.code, 'local_api_unavailable');
-  }
+  const unavailableResponse = await invoke(localPlugin, '/api/deepseek-reading');
+  assert.equal(unavailableResponse.statusCode, 503, '/api/deepseek-reading should fail closed without an upstream');
+  assert.equal(JSON.parse(unavailableResponse.body).error.code, 'local_api_unavailable');
   assert.equal(fetchCalls, 0, 'the default local API configuration must not call any upstream');
+
+  let fellThrough = false;
+  let fallthroughMiddleware;
+  await localPlugin.configureServer({ middlewares: { use(handler) { fallthroughMiddleware = handler; } } });
+  await fallthroughMiddleware(createRequest('/api/metaphysics'), { setHeader() {}, end() {} }, () => {
+    fellThrough = true;
+  });
+  assert.equal(fellThrough, true, 'removed /api/metaphysics route should fall through');
 
   let proxiedUrl = '';
   globalThis.fetch = async (url) => {
@@ -88,14 +94,18 @@ try {
   };
 
   const explicitProxy = localApiPlugin({ proxyTarget: 'https://preview.example/path-is-ignored', deepseekApiKey: '' });
-  const response = await invoke(explicitProxy, '/api/metaphysics');
+  const response = await invoke(explicitProxy, '/api/deepseek-reading');
   assert.equal(response.statusCode, 200);
-  assert.equal(proxiedUrl, 'https://preview.example/api/metaphysics');
+  assert.equal(proxiedUrl, 'https://preview.example/api/deepseek-reading');
   assert.equal(response.body, '{"ok":true}');
 
+  proxiedUrl = '';
   const originalRequest = createRequest('/api/deepseek-reading');
   originalRequest.body = JSON.stringify({ domain: 'invalid' });
-  const configuredDeepseek = localApiPlugin({ deepseekApiKey: 'test-server-only-key' });
+  const configuredDeepseek = localApiPlugin({
+    proxyTarget: 'https://preview.example',
+    deepseekApiKey: 'test-server-only-key',
+  });
   let localMiddleware;
   await configuredDeepseek.configureServer({ middlewares: { use(handler) { localMiddleware = handler; } } });
   let localResponse = null;
@@ -107,7 +117,7 @@ try {
   await localMiddleware(originalRequest, deepseekResponse, () => assert.fail('DeepSeek handler should run locally'));
   assert.equal(deepseekResponse.statusCode, 400, 'a configured local key should dispatch to the local handler');
   assert.match(localResponse, /排盘类型/);
-  assert.equal(proxiedUrl, 'https://preview.example/api/metaphysics', 'a local DeepSeek request must not proxy upstream');
+  assert.equal(proxiedUrl, '', 'a local DeepSeek request must not proxy upstream');
 
   assert.throws(
     () => localApiPlugin({ proxyTarget: 'https://user:password@preview.example' }),

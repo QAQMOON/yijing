@@ -36,47 +36,68 @@ export default function Layout({ children }) {
 
   useEffect(() => {
     const root = mainRef.current;
-    if (!root || typeof IntersectionObserver === 'undefined') return undefined;
+    if (!root) return undefined;
 
+    const prefersReducedMotion = typeof window !== 'undefined'
+      && typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const skipReveal = isCompactChartRoute || prefersReducedMotion || typeof IntersectionObserver === 'undefined';
     const observed = new WeakSet();
-    const skipInitialReveal = root.classList.contains(styles.compactChartMain);
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.dataset.reveal = 'visible';
-          observer.unobserve(entry.target);
-        }
-      });
-    }, {
-      rootMargin: '0px 0px -8% 0px',
-      threshold: 0.08,
-    });
 
-    const register = () => {
-      root.querySelectorAll('section, article, form').forEach((element) => {
-        if (element.closest('[data-reveal-skip]')) return;
-        const semanticParent = element.parentElement?.closest('section, article, form');
-        if (semanticParent && root.contains(semanticParent)) return;
-        if (observed.has(element)) return;
-        observed.add(element);
-        if (skipInitialReveal) {
-          element.dataset.reveal = 'visible';
-          return;
-        }
-        element.dataset.reveal = 'pending';
-        observer.observe(element);
-      });
+    const observer = skipReveal
+      ? null
+      : new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.dataset.reveal = 'visible';
+              observer.unobserve(entry.target);
+            }
+          });
+        }, {
+          rootMargin: '0px 0px -8% 0px',
+          threshold: 0.08,
+        });
+
+    const registerElement = (element) => {
+      if (element.closest('[data-reveal-skip]')) return;
+      const semanticParent = element.parentElement?.closest('section, article, form');
+      if (semanticParent && root.contains(semanticParent)) return;
+      if (observed.has(element)) return;
+      observed.add(element);
+      if (skipReveal) {
+        element.dataset.reveal = 'visible';
+        return;
+      }
+      if (element.dataset.reveal === 'visible') return;
+      element.dataset.reveal = 'pending';
+      observer.observe(element);
     };
 
-    register();
-    const mutations = new MutationObserver(register);
+    const registerIn = (container) => {
+      if (container.matches?.('section, article, form')) {
+        registerElement(container);
+      }
+      container.querySelectorAll?.('section, article, form').forEach(registerElement);
+    };
+
+    registerIn(root);
+
+    const mutations = new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node.nodeType === 1) {
+            registerIn(node);
+          }
+        }
+      }
+    });
     mutations.observe(root, { childList: true, subtree: true });
 
     return () => {
       mutations.disconnect();
-      observer.disconnect();
+      observer?.disconnect();
     };
-  }, []);
+  }, [pathname, isCompactChartRoute]);
 
   return (
     <div className={styles.layout}>

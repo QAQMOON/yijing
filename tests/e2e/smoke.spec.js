@@ -415,3 +415,22 @@ test('AI API failure shows an error and does not save report', async ({ page }) 
   await page.goto('/reports');
   await expect(page.getByText('还没有 AI 报告。')).toBeVisible();
 });
+
+test('navigating from home to compact chart route reveals content immediately', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.locator('#main-content a[href="/liuyao"]').first().click();
+  await expect(page).toHaveURL(/\/liuyao$/);
+  await expect(page.locator('#main-content form')).toHaveAttribute('data-reveal', 'visible');
+  await page.getByRole('button', { name: '确定起卦' }).click();
+  await expect(page).toHaveURL(/\/liuyao\/reading\//);
+  await expect(page.locator('#main-content [aria-label="六爻排盘图与纳甲"]')).toBeVisible();
+});
+
+test('hexagram detail page renders per-hexagram metadata and content', async ({ page }) => {
+  await page.goto('/liuyao/hexagram/1');
+  await page.waitForLoadState('networkidle');
+  await expect(page).toHaveTitle(/乾为天 · 六十四卦 · 易解/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://yijing-pi.vercel.app/liuyao/hexagram/1');
+  await expect(page.getByText('元亨利贞。')).toBeVisible();
+});

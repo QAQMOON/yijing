@@ -72,12 +72,12 @@ export function localApiPlugin({ proxyTarget = '', deepseekApiKey = process.env.
       const accountHandler = account.default
       const reportsHandler = reports.default
       if (upstream) {
-        console.warn(`[local-api] Explicit upstream proxy enabled for /api/metaphysics and /api/deepseek-reading -> ${upstream}`)
+        console.warn(`[local-api] Explicit upstream proxy enabled for /api/deepseek-reading -> ${upstream}`)
       }
 
       server.middlewares.use(async (req, res, next) => {
         const pathname = new URL(req.url || '/', 'http://localhost').pathname
-        if (!['/api/liuyao-reading', '/api/deepseek-reading', '/api/metaphysics', '/api/account', '/api/reports'].includes(pathname)) {
+        if (!['/api/liuyao-reading', '/api/deepseek-reading', '/api/account', '/api/reports'].includes(pathname)) {
           next()
           return
         }
@@ -85,20 +85,6 @@ export function localApiPlugin({ proxyTarget = '', deepseekApiKey = process.env.
         try {
           if (pathname === '/api/liuyao-reading') {
             await liuyaoReadingHandler(req, res)
-            return
-          }
-
-          if (pathname === '/api/metaphysics') {
-            if (!upstream) {
-              sendJson(res, 503, {
-                error: {
-                  code: 'local_api_unavailable',
-                  message: '本地未启用出生地校时上游服务。需要联网校时时，请显式设置 YIJIE_DEV_API_PROXY_TARGET。',
-                },
-              })
-              return
-            }
-            await proxyToUpstream(req, res, pathname, upstream)
             return
           }
 
